@@ -633,12 +633,267 @@
     </section>
 
     <!-- 7. SECCIÓN ÁREA ADMINISTRATIVA -->
-    <section id="sec-admin" class="hidden space-y-4">
-      <div class="bg-white p-6 rounded-xl border border-slate-200 card-shadow">
-        <h3 class="font-bold text-base text-slate-800">Módulos de Área Administrativa</h3>
-        <p class="text-xs text-slate-500 mt-1">Próximamente disponible.</p>
+    <section id="sec-admin" class="hidden space-y-5">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base md:text-lg font-bold text-slate-900"><i class="fa-solid fa-wallet text-indigo-600 mr-2"></i>Presupuesto - Área Administrativa</h2>
+          <p class="text-xs text-slate-500 mt-1">Seguimiento de locadores, requerimientos y caja chica | OACGD</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs">
+          <label class="flex items-center gap-1 font-medium text-slate-600" for="adminYear">Año
+            <select id="adminYear" class="bg-white border border-slate-300 rounded px-2 py-1 font-bold text-slate-800"></select>
+          </label>
+          <label class="flex items-center gap-1 font-medium text-slate-600" for="adminMonth">Mes
+            <select id="adminMonth" class="bg-white border border-slate-300 rounded px-2 py-1 text-slate-800"></select>
+          </label>
+          <button id="adminRefresh" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded font-semibold"><i class="fa-solid fa-rotate mr-1"></i>Actualizar</button>
+          <a href="https://docs.google.com/spreadsheets/d/1pxMSsGK2ps25uib-YjsEcwNhXYLr4Jp3kxORS98_ahE/edit" target="_blank" rel="noopener noreferrer" class="text-indigo-700 hover:underline font-medium"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Matriz fuente</a>
+        </div>
       </div>
+      <div id="adminConnection" role="status" aria-live="polite" class="space-y-2"></div>
+      <div id="adminSummary" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      <div class="bg-white border border-slate-200 rounded-xl card-shadow overflow-hidden">
+        <div class="flex flex-wrap border-b border-slate-200 p-2 gap-2" role="tablist" aria-label="Categorías de presupuesto">
+          <button type="button" data-admin-tab="loc" role="tab" aria-controls="adminPanel" class="rounded-lg px-4 py-2.5 text-sm font-semibold"><i class="fa-solid fa-users mr-2"></i>Locadores</button>
+          <button type="button" data-admin-tab="req" role="tab" aria-controls="adminPanel" class="rounded-lg px-4 py-2.5 text-sm font-semibold"><i class="fa-solid fa-file-invoice mr-2"></i>Requerimientos</button>
+          <button type="button" data-admin-tab="caja" role="tab" aria-controls="adminPanel" class="rounded-lg px-4 py-2.5 text-sm font-semibold"><i class="fa-solid fa-cash-register mr-2"></i>Caja chica</button>
+        </div>
+        <div id="adminPanel" role="tabpanel" class="p-4 md:p-5 space-y-5" aria-live="polite"></div>
+      </div>
+      <p class="text-xs text-slate-500">Fuente: PRESUPUESTO OACGD. Los importes pertenecen a registros de naturaleza distinta; no se suman como un presupuesto institucional consolidado.</p>
+      <input type="file" id="adminCsvInput" accept=".csv,text/csv" class="hidden">
     </section>
+  <script>
+    (() => {
+      // Módulo de presupuesto independiente. El acceso a CSV está sujeto a los permisos de Google.
+      // No publicar matrices privadas; para ellas se ofrece importación local.
+      const base = 'https://docs.google.com/spreadsheets/d/1pxMSsGK2ps25uib-YjsEcwNhXYLr4Jp3kxORS98_ahE/export?format=csv&gid=';
+      const sources = {
+        loc: { label: 'Locadores', url: base + '743040834' },
+        req: { label: 'Requerimientos', url: base + '1089716029' },
+        caja: { label: 'Caja chica', url: base + '1539581404' }
+      };
+      const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      const shortMonths = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      const $ = id => document.getElementById(id);
+      const clean = v => String(v ?? '').trim();
+      const norm = v => clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+      const esc = v => clean(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const num = v => {
+        let s = clean(v).replace(/[^0-9,.\-]/g,'');
+        if (!s || !/\d/.test(s)) return null;
+        if (s.includes(',') && s.includes('.')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g,'').replace(',','.') : s.replace(/,/g,'');
+        else if (s.includes(',')) s = /,\d{3}$/.test(s) && !s.includes('.',0) ? s.replace(/,/g,'') : s.replace(',','.');
+        else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,'');
+        const n = Number(s); return Number.isFinite(n) ? n : null;
+      };
+      const sum = (rows, getter) => Math.round(rows.reduce((a, r) => a + (getter(r) ?? 0), 0) * 100) / 100;
+      const money = n => n == null ? '—' : 'S/ ' + new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+      const pct = n => n == null ? '—' : new Intl.NumberFormat('es-PE',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n) + '%';
+      const date = v => {
+        const s = clean(v);
+        let m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+        if (m && +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) return {year:+m[3], month:+m[2]};
+        m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        return m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31 ? {year:+m[1],month:+m[2]} : null;
+      };
+      const period = new Intl.DateTimeFormat('en-GB',{timeZone:'America/Lima',year:'numeric',month:'2-digit'}).formatToParts(new Date());
+      const currentYear = +period.find(p=>p.type==='year').value;
+      const currentMonth = +period.find(p=>p.type==='month').value;
+      const state = Object.fromEntries(Object.keys(sources).map(k=>[k,{status:'idle',rows:[],year:null,summary:{},origin:'',error:''}]));
+      let active = 'loc', started = false, requestId = 0, importKey = null, selectedRows = [], selectedHeaders = [];
+      const yearFilter = () => +$('adminYear').value;
+      const monthFilter = () => +$('adminMonth').value; // 0 = todo el año
+      const periodName = () => (monthFilter() ? months[monthFilter()-1] + ' ' : 'Año ') + yearFilter();
+      function parseRows(key, matrix) {
+        const signals = {loc:['nombre del locador','honorario mensual','total ejecutado'],req:['tipo','fecha de emision','monto (s/)'],caja:['fecha','monto habilitado','gasto rendido']};
+        const h = matrix.findIndex(r => signals[key].every(s=>r.map(norm).includes(s)));
+        if (h < 0) throw new Error('No se encontraron los encabezados esperados en la pestaña.');
+        const headers = matrix[h].map(norm);
+        const missing = names => names.filter(n=>!headers.includes(norm(n)));
+        const required = {loc:['Nombre del locador','Meta','Honorario mensual',...months,'Total ejecutado','Proyección anual','Saldo proyectado','Estado'],req:['Tipo','Descripción del servicio / bien','Fecha de emisión','Monto (S/)','Estado'],caja:['Fecha','Descripción del gasto','Clasificador','Monto habilitado','Gasto rendido','Estado de rendición']};
+        const absent = missing(required[key]); if(absent.length) throw new Error('Faltan columnas: ' + absent.join(', '));
+        const get = (r, n) => clean(r[headers.indexOf(norm(n))]);
+        const rows = [];
+        const title = matrix.slice(0,h).flat().map(clean).join(' ');
+        const titleYear = title.match(/\b(20\d{2})\b/);
+        const summary = {};
+        for (const r of matrix.slice(h+1)) {
+          if (key==='loc') {
+            const name = get(r,'Nombre del locador');
+            if (!name || /^(total|suma total|subtotal)(\s|$)/i.test(name)) continue;
+            rows.push({name,number:get(r,'N.°'),meta:get(r,'Meta'),os:get(r,'N.° O/S'),start:get(r,'Fecha inicio'),end:get(r,'Fecha término'),honor:num(get(r,'Honorario mensual')),values:months.map(m=>num(get(r,m))),annual:num(get(r,'Total ejecutado')),projection:num(get(r,'Proyección anual')),balance:num(get(r,'Saldo proyectado')),status:get(r,'Estado'),notes:get(r,'Observaciones')});
+          } else if (key==='req') {
+            const description=get(r,'Descripción del servicio / bien'), type=get(r,'Tipo');
+            if (!type || !description || /^(total|suma total|subtotal)(\s|$)/i.test(type)) continue;
+            const d=get(r,'Fecha de emisión');
+            rows.push({number:get(r,'N.°'),type,code:get(r,'N.° de requerimiento / O.C.'),area:get(r,'Área solicitante'),description,date:d,period:date(d),amount:num(get(r,'Monto (S/)')),status:get(r,'Estado'),notes:get(r,'Observaciones')});
+          } else {
+            const d=get(r,'Fecha'), description=get(r,'Descripción del gasto');
+            if (/^total rendido$/i.test(clean(r[11]))) summary.rendered=num(r[12]);
+            if (/^total habilitado$/i.test(clean(r[11]))) summary.enabled=num(r[12]);
+            if (!description || /^(total|suma total|subtotal)(\s|$)/i.test(description)) continue;
+            rows.push({date:d,period:date(d),monthText:get(r,'Mes'),type:get(r,'Tipo de movimiento'),description,classifier:get(r,'Clasificador'),enabled:num(get(r,'Monto habilitado')),rendered:num(get(r,'Gasto rendido')),balance:num(get(r,'Saldo del movimiento')),status:get(r,'Estado de rendición'),notes:get(r,'Observaciones')});
+          }
+        }
+        let year = titleYear ? +titleYear[1] : null;
+        if (key==='loc' && !year) {
+          const inferred = [...new Set(rows.flatMap(r=>[date(r.start)?.year,date(r.end)?.year]).filter(Boolean))];
+          if (inferred.length===1) year=inferred[0]; else throw new Error('No se puede identificar el año de la matriz de locadores.');
+        }
+        return {rows,year,summary};
+      }
+      function availableYears(){
+        const years=new Set([currentYear]);
+        Object.values(state).forEach(s=>{if(s.year) years.add(s.year);s.rows.forEach(r=>{if(r.period) years.add(r.period.year);});});
+        const sel=$('adminYear'), old=+sel.value || currentYear;
+        sel.replaceChildren(...[...years].sort((a,b)=>b-a).map(y=>new Option(y,y)));
+        sel.value=String(years.has(old)?old:currentYear);
+      }
+      function init(){
+        $('adminMonth').replaceChildren(new Option('Todos los meses',0),...months.map((m,i)=>new Option(m,i+1)));
+        $('adminMonth').value=String(currentMonth);
+        availableYears();
+        $('adminYear').addEventListener('change',render);
+        $('adminMonth').addEventListener('change',render);
+        $('adminRefresh').addEventListener('click',loadAll);
+        document.querySelectorAll('#sec-admin [data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.adminTab;render();}));
+        $('adminPanel').addEventListener('click', e=>{if(e.target.closest('[data-admin-export]')) exportTable();});
+        $('adminConnection').addEventListener('click', e=>{
+          const b=e.target.closest('[data-admin-import]'); if(b){importKey=b.dataset.adminImport;$('adminCsvInput').click();}
+        });
+        $('adminCsvInput').addEventListener('change', ()=>{
+          const file=$('adminCsvInput').files[0],key=importKey; $('adminCsvInput').value='';
+          if(!file||!key) return;
+          Papa.parse(file,{header:false,skipEmptyLines:'greedy',complete:r=>{
+            try {state[key]={...parseRows(key,r.data),status:'ok',origin:'CSV local',error:''};}
+            catch(e){state[key]={...state[key],status:'error',error:e.message};}
+            availableYears();render();
+          },error:()=>{state[key].status='error';state[key].error='No se pudo leer el archivo CSV.';render();}});
+        });
+        $('tab-admin').addEventListener('click',()=>{if(!started){started=true;loadAll();}else render();});
+        render();
+      }
+      function download(key){
+        return new Promise((resolve,reject)=>{
+          let settled=false;
+          const finish=(err,result)=>{if(settled)return;settled=true;clearTimeout(timer);err?reject(err):resolve(result);};
+          const timer=setTimeout(()=>finish(new Error('Tiempo de espera agotado.')),20000);
+          if(typeof Papa==='undefined'){finish(new Error('No se cargó el lector CSV.'));return;}
+          Papa.parse(sources[key].url+'&_='+Date.now(),{download:true,header:false,skipEmptyLines:'greedy',complete:result=>{
+            try {finish(null,parseRows(key,result.data));} catch(e){finish(e);}
+          },error:()=>finish(new Error('No se pudo conectar con el CSV de Google Sheets.'))});
+        });
+      }
+      async function loadAll(){
+        const generation=++requestId;
+        $('adminRefresh').disabled=true;
+        for(const k of Object.keys(sources)) state[k].status='loading';
+        render();
+        await Promise.all(Object.keys(sources).map(async key=>{
+          try{const result=await download(key);if(generation!==requestId)return;state[key]={...result,status:'ok',origin:'Google Sheets',error:''};}
+          catch(e){if(generation!==requestId)return;state[key]={...state[key],status:'error',error:e.message};}
+          if(generation===requestId){availableYears();render();}
+        }));
+        if(generation===requestId)$('adminRefresh').disabled=false;
+      }
+      const ready=k=>state[k].status==='ok';
+      const inYear=k=>state[k].rows.filter(r=>r.period&&r.period.year===yearFilter());
+      const inPeriod=k=>inYear(k).filter(r=>!monthFilter()||r.period.month===monthFilter());
+      const locRows=()=>state.loc.year===yearFilter()?state.loc.rows:[];
+      const locAmount=r=>monthFilter()?r.values[monthFilter()-1]:r.annual;
+      const reqStatus=r=>norm(r.status)==='emitido';
+      const enTramite=r=>norm(r.status).includes('tramite');
+      const isRendered=r=>norm(r.status)==='rendido';
+      const empty='Sin registros para el periodo seleccionado.';
+      const box=(label,value,sub,color='indigo')=>`<div class="bg-white rounded-xl border border-slate-200 p-4 card-shadow"><div class="text-xs uppercase tracking-wide font-semibold text-slate-500">${esc(label)}</div><div class="text-xl lg:text-2xl font-extrabold mt-2 text-${color}-700 break-words">${esc(value)}</div><p class="text-xs text-slate-500 mt-1">${esc(sub)}</p></div>`;
+      const card=(title,content)=>`<div class="border border-slate-200 rounded-xl p-4"><h4 class="font-bold text-sm text-slate-800 mb-3">${esc(title)}</h4>${content}</div>`;
+      function connection(){
+        return Object.entries(state).map(([k,s])=>{
+          if(s.status==='idle') return '';
+          if(s.status==='loading') return `<div class="text-xs text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg p-2.5"><i class="fa-solid fa-spinner fa-spin mr-1"></i>${sources[k].label}: consultando Google Sheets…</div>`;
+          if(s.status==='error') return `<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900"><span><strong>${sources[k].label}:</strong> ${esc(s.error)} Si la matriz es privada, conserva sus permisos e importa el CSV local. No se muestran ceros como si fueran datos reales.</span><button type="button" data-admin-import="${k}" class="font-bold bg-white border border-amber-300 rounded px-2 py-1">Importar CSV local</button></div>`;
+          return `<div class="inline-flex items-center gap-1 text-xs rounded-lg px-2 py-1 bg-emerald-50 text-emerald-800 border border-emerald-100 mr-2"><i class="fa-solid fa-circle-check"></i> ${sources[k].label}: ${s.rows.length} registros · ${esc(s.origin)}</div>`;
+        }).join('');
+      }
+      function table(headers,rows,exportable=true){
+        if(exportable){selectedHeaders=headers;selectedRows=rows;}
+        const body=rows.length?rows.map(row=>'<tr class="border-b border-slate-100 hover:bg-slate-50">'+row.map((v,i)=>`<td class="px-3 py-2 align-top ${i===0?'font-semibold text-slate-800':'text-slate-600'}" style="white-space:pre-wrap;min-width:88px;max-width:380px">${esc(v)||'—'}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${headers.length}" class="px-3 py-8 text-center text-slate-500">${empty}</td></tr>`;
+        return `<div class="overflow-x-auto max-h-[540px] overflow-y-auto border border-slate-200 rounded-lg"><table class="w-full text-xs text-left border-collapse"><thead class="sticky top-0 bg-slate-100 text-slate-700"><tr>${headers.map(h=>`<th class="px-3 py-2.5 font-bold whitespace-nowrap">${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+      }
+      const tableTitle=(text,n)=>`<div class="flex flex-wrap justify-between items-center gap-2 mb-3"><h4 class="font-bold text-sm text-slate-800">${esc(text)} <span class="font-normal text-slate-500">· ${n} registros</span></h4><button data-admin-export type="button" class="text-xs font-semibold rounded bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2" ${n?'':'disabled'}><i class="fa-solid fa-file-excel mr-1"></i>Exportar tabla</button></div>`;
+      function exportTable(){
+        if(!selectedRows.length||typeof XLSX==='undefined')return;
+        const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([selectedHeaders,...selectedRows]);
+        XLSX.utils.book_append_sheet(wb,ws,sources[active].label);
+        XLSX.writeFile(wb,`Presupuesto_${active}_${yearFilter()}_${monthFilter()||'anual'}.xlsx`);
+      }
+      function chart(title, series){
+        const max=Math.max(1,...series.flatMap(s=>s.values.map(v=>Math.abs(v||0))));
+        const legend=series.map(s=>`<span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:${s.color}"></span>${esc(s.label)}</span>`).join('');
+        return card(title,`<div class="flex flex-wrap gap-3 text-xs text-slate-500 mb-3">${legend}</div><div class="space-y-2">${months.map((m,i)=>`<div class="grid grid-cols-[42px_1fr] items-center gap-2 ${monthFilter()===i+1?'bg-indigo-50 rounded p-1':'px-1'}"><span class="text-xs font-medium text-slate-600">${shortMonths[i]}</span><div class="space-y-1">${series.map(s=>`<div class="flex gap-2 items-center"><div class="bg-slate-100 rounded h-2 flex-1 overflow-hidden"><div class="h-2 rounded" style="width:${Math.abs(s.values[i]||0)/max*100}%;background:${s.color}"></div></div><span class="text-[10px] text-slate-600 w-28 text-right tabular-nums">${money(s.values[i]||0)}</span></div>`).join('')}</div></div>`).join('')}</div>`);
+      }
+      function breakdown(title, rows, key, amount){
+        const groups=new Map();
+        for(const r of rows){const k=key(r)||'Sin especificar';const g=groups.get(k)||{n:0,value:0};g.n++;g.value+=amount(r)||0;groups.set(k,g);}
+        return card(title,table(['Concepto','Registros','Monto'],[...groups].sort((a,b)=>b[1].value-a[1].value).map(([k,g])=>[k,g.n,money(g.value)]),false));
+      }
+      function panelLoc(){
+        const list=locRows(), amount=sum(list,locAmount), annual=sum(list,r=>r.annual), projection=sum(list,r=>r.projection), balance=sum(list,r=>r.balance);
+        const metas=breakdown('Distribución por meta · '+periodName(),list,r=>r.meta,r=>locAmount(r));
+        const monthly=chart('Registro mensual de honorarios · '+yearFilter(),[{label:'Monto registrado',color:'#4f46e5',values:months.map((m,i)=>sum(list,r=>r.values[i]))}]);
+        const headers=['N.°','Locador','Meta','N.° O/S','Inicio','Término','Honorario mensual',monthFilter()?months[monthFilter()-1]:'Total ejecutado','Proyección anual','Saldo proyectado','% ejecución anual','Estado','Observaciones'];
+        const rows=list.map(r=>[r.number,r.name,r.meta,r.os,r.start,r.end,money(r.honor),money(locAmount(r)),money(r.projection),money(r.balance),pct(r.projection?r.annual/r.projection*100:null),r.status,r.notes]);
+        const fullHeads=['N.°','Locador','Meta',...months,'Total ejecutado','Proyección anual','Saldo proyectado','% ejecución'];
+        const fullRows=list.map(r=>[r.number,r.name,r.meta,...r.values.map(money),money(r.annual),money(r.projection),money(r.balance),pct(r.projection?r.annual/r.projection*100:null)]);
+        return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${box('Locadores registrados',list.length,'Personas en la matriz del año')}${box('Monto del periodo',money(amount),periodName())}${box('Total ejecutado anual',money(annual),'Acumulado registrado en la matriz')}${box('Proyección anual',money(projection),'Saldo proyectado: '+money(balance))}</div>
+        <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-100 flex flex-wrap items-center gap-3"><div class="text-sm font-bold text-emerald-800">Avance anual registrado: ${pct(projection?annual/projection*100:null)}</div><div class="h-2 rounded bg-emerald-100 flex-1 min-w-[100px]"><div class="h-2 rounded bg-emerald-600" style="width:${Math.max(0,Math.min(100,projection?annual/projection*100:0))}%"></div></div><div class="text-xs text-emerald-800">${money(balance)} de saldo proyectado</div></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${monthly}${metas}</div>
+        <div>${tableTitle('Detalle de locadores',rows.length)}${table(headers,rows)}</div>
+        <details class="border border-slate-200 rounded-lg p-3"><summary class="text-sm font-semibold cursor-pointer text-indigo-700">Ver matriz completa de los 12 meses</summary><div class="mt-3">${table(fullHeads,fullRows,false)}</div></details>
+        <p class="text-xs text-slate-500">Los importes mensuales corresponden a las columnas de la matriz; las fechas de inicio/término son datos de referencia de las órdenes registradas. La proyección, el saldo y el avance son anuales, incluso al filtrar un mes.</p>`;
+      }
+      function panelReq(){
+        const list=inPeriod('req'), undated=state.req.rows.filter(r=>!r.period), emitted=list.filter(reqStatus), pending=list.filter(enTramite), all=inYear('req');
+        const headers=['N.°','Tipo','N.° requerimiento / O.C.','Área','Descripción','Fecha de emisión','Monto (S/)','Estado','Observaciones'];
+        const map=r=>[r.number,r.type,r.code,r.area,r.description,r.date,money(r.amount),r.status,r.notes];
+        return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${box('Requerimientos y O.C.',list.length,periodName())}${box('Monto registrado',money(sum(list,r=>r.amount)),list.filter(r=>r.amount==null).length+' sin monto registrado')}${box('Emitidos',emitted.length,money(sum(emitted,r=>r.amount)),'emerald')}${box('En trámite',pending.length,'Con fecha en el periodo','amber')}</div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${chart('Montos registrados por mes · '+yearFilter(),[{label:'Monto',color:'#4f46e5',values:months.map((m,i)=>sum(all.filter(r=>r.period.month===i+1),r=>r.amount))}])}${breakdown('Distribución por tipo',list,r=>r.type,r=>r.amount)}</div>
+        ${breakdown('Estado de requerimientos',list,r=>r.status,r=>r.amount)}
+        <div>${tableTitle('Requerimientos del periodo',list.length)}${table(headers,list.map(map))}</div>
+        <div class="border border-amber-200 bg-amber-50/50 rounded-lg p-3"><h4 class="font-bold text-sm text-amber-900 mb-1">Registros sin fecha de emisión · ${undated.length}</h4><p class="text-xs text-slate-600 mb-3">No se asignan a ningún año o mes; se muestran por separado para seguimiento. ${undated.filter(enTramite).length} en trámite.</p>${table(headers,undated.map(map),false)}</div>
+        <p class="text-xs text-slate-500">El monto de un requerimiento emitido no necesariamente equivale a un gasto pagado.</p>`;
+      }
+      function panelCaja(){
+        const list=inPeriod('caja'), all=inYear('caja'), undated=state.caja.rows.filter(r=>!r.period);
+        const enabled=sum(list,r=>r.enabled), rendered=sum(list,r=>r.rendered), balance=Math.round((enabled-rendered)*100)/100, pending=list.filter(r=>!isRendered(r));
+        const src=state.caja.summary.rendered, actual=sum(state.caja.rows,r=>r.rendered);
+        const headers=['Fecha','Mes','Tipo','Descripción del gasto','Clasificador','Habilitado','Rendido','Saldo','Estado','Observaciones'];
+        const map=r=>[r.date,r.monthText,r.type,r.description,r.classifier,money(r.enabled),money(r.rendered),money(r.balance??((r.enabled??0)-(r.rendered??0))),r.status,r.notes];
+        return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${box('Total habilitado',money(enabled),periodName())}${box('Gasto rendido',money(rendered),pct(enabled?rendered/enabled*100:null)+' del monto habilitado','emerald')}${box('Saldo de habilitaciones',money(balance),'Habilitado menos rendido','amber')}${box('Pendientes de rendición',pending.length,money(sum(pending,r=>Math.max(0,(r.enabled??0)-(r.rendered??0))))+' por rendir','amber')}</div>
+        ${src!=null&&Math.abs(src-actual)>.005?`<div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><strong>Control de consistencia:</strong> el resumen de la hoja informa ${money(src)} rendido; los movimientos de toda la pestaña suman ${money(actual)}. Se utilizan los importes del detalle.</div>`:''}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${chart('Habilitaciones y rendiciones · '+yearFilter(),[{label:'Habilitado',color:'#4f46e5',values:months.map((m,i)=>sum(all.filter(r=>r.period.month===i+1),r=>r.enabled))},{label:'Rendido',color:'#059669',values:months.map((m,i)=>sum(all.filter(r=>r.period.month===i+1),r=>r.rendered))}])}${breakdown('Estado de rendición',list,r=>r.status,r=>r.rendered)}</div>
+        ${breakdown('Gasto rendido por clasificador',list,r=>r.classifier,r=>r.rendered)}
+        <div>${tableTitle('Movimientos de caja chica',list.length)}${table(headers,list.map(map))}</div>
+        ${undated.length?`<div><h4 class="text-sm font-semibold mb-2">Movimientos sin fecha válida · ${undated.length}</h4>${table(headers,undated.map(map),false)}</div>`:''}
+        <p class="text-xs text-slate-500">El saldo disponible de habilitaciones se distingue de los gastos pendientes de rendición. Los montos se calculan a partir de los movimientos, no del resumen de la hoja.</p>`;
+      }
+      function render(){
+        $('adminConnection').innerHTML=connection();
+        const l=locRows(),r=inPeriod('req'),c=inPeriod('caja');
+        $('adminSummary').innerHTML=Object.keys(sources).map(k=>{
+          if(!ready(k)) return box(sources[k].label,'—',state[k].status==='error'?'Datos no disponibles':'Pendiente de conexión');
+          if(k==='loc')return box('Locadores · importe registrado',money(sum(l,locAmount)),periodName()+' · '+l.length+' locadores');
+          if(k==='req')return box('Requerimientos · monto registrado',money(sum(r,x=>x.amount)),periodName()+' · '+r.length+' con fecha');
+          return box('Caja chica · gasto rendido',money(sum(c,x=>x.rendered)),periodName()+' · '+c.length+' movimientos','emerald');
+        }).join('');
+        document.querySelectorAll('#sec-admin [data-admin-tab]').forEach(b=>{const on=b.dataset.adminTab===active;b.setAttribute('aria-selected',String(on));b.classList.toggle('bg-indigo-600',on);b.classList.toggle('text-white',on);b.classList.toggle('text-slate-600',!on);b.classList.toggle('hover:bg-slate-100',!on);});
+        selectedRows=[];selectedHeaders=[];
+        $('adminPanel').innerHTML=!ready(active)?`<div class="p-10 text-center text-sm text-slate-500">${state[active].status==='error'?'Datos no disponibles. Revisa la conexión o importa un CSV local.':'Esperando los datos de '+sources[active].label+'…'}</div>`:active==='loc'?panelLoc():active==='req'?panelReq():panelCaja();
+      }
+      init();
+    })();
+  </script>
 
     <!-- VISTA EJECUTIVA TRANSVERSAL -->
     <section id="sec-resumen" class="hidden space-y-4">
