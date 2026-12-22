@@ -121,7 +121,7 @@
             <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-receipt"></i></div>
           </div>
           <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-servicios">0</div>
-          <p class="text-xs text-slate-400 mt-1">Total registros (Col. A)</p>
+          <p class="text-xs text-slate-400 mt-1">Servicios registrados en el periodo seleccionado</p>
         </div>
 
         <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
@@ -249,7 +249,7 @@
       <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
         <div>
           <h2 class="text-base md:text-lg font-bold text-slate-900">Matriz de Acceso a la Información Pública (SAIP)</h2>
-          <p class="text-xs text-slate-500">Monitoreo por Fechas de Ingreso (Col. N) y Gestión de Solicitudes (Col. ATENCION PLAZO)</p>
+          <p class="text-xs text-slate-500">Seguimiento de solicitudes de acceso a la información pública y cumplimiento de plazos de atención</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs">
@@ -450,7 +450,7 @@
       <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
         <div>
           <h2 class="text-base md:text-lg font-bold text-slate-900">Matriz de Servicios de Mensajería y Notificaciones - OACGD</h2>
-          <p class="text-xs text-slate-500">Mapeo por Fechas de Ingreso (Col C), Unidades Solicitantes (Col F), Departamentos Destino y Estados de Entrega (Col L)</p>
+          <p class="text-xs text-slate-500">Seguimiento de envíos, unidades solicitantes, destinos y estados de entrega</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs">
@@ -576,7 +576,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-              <i class="fa-solid fa-building text-teal-600"></i> Consolidado de Envíos por Unidad Orgánica Solicitante (Col. F)
+              <i class="fa-solid fa-building text-teal-600"></i> Consolidado de Envíos por Unidad Orgánica Solicitante
             </h3>
           </div>
 
@@ -854,7 +854,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${monthly}${metas}</div>
         <div>${tableTitle('Detalle de locadores',rows.length)}${table(headers,rows)}</div>
         <details class="border border-slate-200 rounded-lg p-3"><summary class="text-sm font-semibold cursor-pointer text-indigo-700">Ver matriz completa de los 12 meses</summary><div class="mt-3">${table(fullHeads,fullRows,false)}</div></details>
-        <p class="text-xs text-slate-500">Los importes mensuales corresponden a las columnas de la matriz; las fechas de inicio/término son datos de referencia de las órdenes registradas. La proyección, el saldo y el avance son anuales, incluso al filtrar un mes.</p>`;
+        <p class="text-xs text-slate-500">Los importes mensuales reflejan los honorarios registrados; las fechas de inicio y término corresponden a las órdenes de servicio. La proyección, el saldo y el avance son anuales, incluso al filtrar un mes.</p>`;
       }
       function panelReq(){
         const dated=inPeriod('req'), undated=state.req.rows.filter(r=>!r.period), undatedPending=undated.filter(enTramite), list=[...dated,...undatedPending], emitted=list.filter(reqStatus), pending=list.filter(enTramite), all=inYear('req');
@@ -1072,7 +1072,7 @@
       const selectedMonth = document.getElementById('filterMonthArchivo').value.toUpperCase();
 
       let filtered = rawArchivoData.filter(row => {
-        const mesRow = getFieldValue(row, ['MES', 'Mes']).toUpperCase();
+        const mesRow = getFieldValue(row, ['MES', 'Mes']).trim().toUpperCase().replace('SEPTIEMBRE', 'SETIEMBRE');
         const fechaPrest = getFieldValue(row, ['DIA PREST.', 'DIA PREST', 'FECHA']);
         
         let rowYear = '2026';
@@ -1082,7 +1082,7 @@
         }
 
         if (selectedYear !== 'ALL' && rowYear !== selectedYear) return false;
-        if (selectedMonth !== 'ALL' && !mesRow.includes(selectedMonth)) return false;
+        if (selectedMonth !== 'ALL' && mesRow !== selectedMonth) return false;
 
         return true;
       });
@@ -1091,7 +1091,6 @@
     }
 
     function updateArchivoDashboard(data) {
-      let maxSolicitudNum = 0;
       let totalDocs = 0;
       let totalImagenes = 0;
       let sumMetricaTiempo = 0;
@@ -1115,8 +1114,6 @@
         const oficina = getFieldValue(r, ['OFICINA', 'UNIDAD ORGÁNICA']).toUpperCase() || 'SIN OFICINA';
 
         if (valSolicitudId !== '') solicitudesTiempo.add(String(valSolicitudId).trim());
-        let numParsed = parseInt(String(valSolicitudId).trim(), 10);
-        if (!isNaN(numParsed) && numParsed > maxSolicitudNum) maxSolicitudNum = numParsed;
 
         let valDocs = parseFloat(String(valDocsStr).replace(',', '.'));
         if (isNaN(valDocs) || valDocs < 0) valDocs = 0;
@@ -1146,7 +1143,7 @@
         oficinasMap[ofi].servicios = oficinasMap[ofi].serviciosSet.size > 0 ? oficinasMap[ofi].serviciosSet.size : 1;
       });
 
-      const totalServicios = maxSolicitudNum > 0 ? maxSolicitudNum : data.length;
+      const totalServicios = solicitudesTiempo.size;
       const promDocsPorServicio = totalServicios > 0 ? (totalDocs / totalServicios).toFixed(1) : '0.0';
       const promImgsPorDoc = totalDocs > 0 ? (totalImagenes / totalDocs).toFixed(1) : '0.0';
       const promTiempoPorServicio = solicitudesTiempo.size > 0 ? sumMetricaTiempo / solicitudesTiempo.size : 0;
