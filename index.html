@@ -147,7 +147,7 @@
             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></div>
           </div>
           <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-prom-tiempo-servicio">0</div>
-          <p class="text-xs text-slate-400 mt-1">Horas promedio por solicitud</p>
+          <p class="text-xs text-slate-400 mt-1">Tiempo promedio por solicitud</p>
         </div>
 
         <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
@@ -156,7 +156,7 @@
             <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-stopwatch"></i></div>
           </div>
           <div class="text-3xl font-extrabold text-purple-600 mt-2" id="kpi-prom-tiempo-doc">0</div>
-          <p class="text-xs text-purple-500 mt-1 font-semibold">Horas promedio por documento</p>
+          <p class="text-xs text-purple-500 mt-1 font-semibold">Tiempo promedio por documento</p>
         </div>
       </div>
 
@@ -837,9 +837,7 @@
       let totalDocs = 0;
       let totalImagenes = 0;
       let sumMetricaTiempo = 0;
-      let countTiempos = 0;
-      let sumTiemposPorDoc = 0;
-      let countTiemposPorDoc = 0;
+      const solicitudesTiempo = new Set();
 
       let condicionesMap = {};
       let oficinasMap = {};
@@ -858,6 +856,7 @@
         const condicion = getFieldValue(r, ['CONDICIÓN DE SERVICIO', 'CONDICION DE SERVICIO', 'CONDICION']).toUpperCase() || 'OTROS';
         const oficina = getFieldValue(r, ['OFICINA', 'UNIDAD ORGÁNICA']).toUpperCase() || 'SIN OFICINA';
 
+        if (valSolicitudId !== '') solicitudesTiempo.add(String(valSolicitudId).trim());
         let numParsed = parseInt(String(valSolicitudId).trim(), 10);
         if (!isNaN(numParsed) && numParsed > maxSolicitudNum) maxSolicitudNum = numParsed;
 
@@ -870,11 +869,6 @@
         let valMetrica = parseFloat(String(valMetricaStr).replace(',', '.'));
         if (!isNaN(valMetrica) && valMetrica > 0) {
           sumMetricaTiempo += valMetrica;
-          countTiempos++;
-          if (valDocs > 0) {
-            sumTiemposPorDoc += (valMetrica / valDocs);
-            countTiemposPorDoc++;
-          }
         }
 
         totalDocs += valDocs;
@@ -897,17 +891,17 @@
       const totalServicios = maxSolicitudNum > 0 ? maxSolicitudNum : data.length;
       const promDocsPorServicio = totalServicios > 0 ? (totalDocs / totalServicios).toFixed(1) : '0.0';
       const promImgsPorDoc = totalDocs > 0 ? (totalImagenes / totalDocs).toFixed(1) : '0.0';
-      const divisorServicios = totalServicios > 0 ? totalServicios : (countTiempos > 0 ? countTiempos : 1);
-      const promTiempoPorServicio = (sumMetricaTiempo / divisorServicios).toFixed(2);
-      const promTiempoPorDoc = countTiemposPorDoc > 0 ? (sumTiemposPorDoc / countTiemposPorDoc).toFixed(2) : '0.00';
+      const promTiempoPorServicio = solicitudesTiempo.size > 0 ? sumMetricaTiempo / solicitudesTiempo.size : 0;
+      const promTiempoPorDoc = totalDocs > 0 ? sumMetricaTiempo / totalDocs : 0;
+      const formatTiempoArchivo = horas => horas <= 0 ? "0 min" : horas < 1 ? `${(horas * 60).toFixed(2)} min` : `${horas.toFixed(2)} Hrs`;
 
       document.getElementById('kpi-total-servicios').innerText = totalServicios;
       document.getElementById('kpi-total-docs-archivo').innerText = totalDocs.toLocaleString();
       document.getElementById('kpi-total-imagenes').innerText = totalImagenes.toLocaleString();
       document.getElementById('kpi-prom-docs-servicio').innerText = `${promDocsPorServicio} docs / servicio`;
       document.getElementById('kpi-prom-imgs-doc').innerText = `${promImgsPorDoc} imágenes / doc`;
-      document.getElementById('kpi-prom-tiempo-servicio').innerText = `${promTiempoPorServicio} hrs`;
-      document.getElementById('kpi-prom-tiempo-doc').innerText = `${promTiempoPorDoc} hrs`;
+      document.getElementById('kpi-prom-tiempo-servicio').innerText = formatTiempoArchivo(promTiempoPorServicio);
+      document.getElementById('kpi-prom-tiempo-doc').innerText = formatTiempoArchivo(promTiempoPorDoc);
 
       renderChartsArchivo(condicionesMap, oficinasMap);
       renderTableOficinasArchivo(oficinasMap, totalServicios);
