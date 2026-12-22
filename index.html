@@ -28,9 +28,49 @@
       #printable-area, #printable-archivo, #printable-mensajeria { position: absolute; left: 0; top: 0; width: 100%; }
       .no-print { display: none !important; }
     }
+
+    :root { --sidebar-width: 252px; }
+    body.sidebar-collapsed { --sidebar-width: 72px; }
+    #sidebar { position: fixed; inset: 0 auto 0 0; width: var(--sidebar-width); background: #101c30; color: #cbd5e1; z-index: 60; display: flex; flex-direction: column; padding: 18px 12px; overflow-y: auto; transition: width .2s ease; }
+    body > header, body > main { margin-left: var(--sidebar-width) !important; transition: margin-left .2s ease; }
+    body > main { max-width: none !important; min-width: 0; }
+    .sidebar-brand { display:flex; align-items:center; gap:12px; padding: 5px 5px 22px; border-bottom:1px solid #334155; }
+    .brand-icon { flex:none; width:40px; height:40px; border-radius:10px; display:grid; place-items:center; background:#be123c; color:white; font-size:19px; }
+    .sidebar-brand strong { display:block; color:white; font-size:17px; letter-spacing:.04em; }
+    .sidebar-brand small { display:block; color:#94a3b8; font-size:11px; }
+    .sidebar-heading { font-size:10px; letter-spacing:.12em; font-weight:700; color:#94a3b8; margin:24px 9px 12px; }
+    #sidebar nav { display:flex; flex-direction:column; gap:5px; }
+    .sidebar-link { position:relative; display:flex; align-items:center; gap:11px; width:100%; text-align:left; padding:12px 10px; border:0; border-radius:9px; color:#cbd5e1; font-size:13px; line-height:1.35; min-height:46px; }
+    .sidebar-link i { flex:none; width:20px; text-align:center; font-size:16px; margin:0; }
+    .sidebar-link:hover { background:#1e3049; color:white; }
+    #sidebar .active-tab { background:#263c58; color:white; font-weight:700; border:0; }
+    #sidebar .active-tab::after { content:''; position:absolute; right:0; top:10px; bottom:10px; width:3px; border-radius:3px; background:#60a5fa; }
+    #sidebar-toggle { margin-top:auto; padding:14px 10px 4px; display:flex; gap:12px; align-items:center; color:#94a3b8; font-size:12px; border-top:1px solid #334155; text-align:left; }
+    #sidebar-toggle:hover { color:white; }
+    .sidebar-collapsed .sidebar-label { display:none; }
+    .sidebar-collapsed .sidebar-link, .sidebar-collapsed #sidebar-toggle { justify-content:center; }
+    .sidebar-collapsed .sidebar-brand { justify-content:center; padding-left:0; padding-right:0; }
+    @media (max-width: 767px) { :root { --sidebar-width: 62px; } #sidebar { padding:12px 7px; } #sidebar .sidebar-label { display:none; } #sidebar .sidebar-link, #sidebar-toggle { justify-content:center; } .sidebar-brand { justify-content:center; padding:0 0 16px; } #sidebar nav { margin-top:16px; } #sidebar-toggle { display:none; } body > main { padding-left:10px; padding-right:10px; } }
+    @media print { body > header, body > main { margin-left:0 !important; } }
   </style>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800">
+
+  <aside id="sidebar" class="no-print" aria-label="Menú de módulos">
+    <div class="sidebar-brand"><div class="brand-icon"><i class="fa-solid fa-landmark"></i></div><div class="sidebar-label"><strong>OACGD</strong><small>Dashboard MIMP</small></div></div>
+    <div class="sidebar-heading sidebar-label">GESTIÓN INSTITUCIONAL</div>
+    <nav aria-label="Módulos del dashboard">
+        <button onclick="switchTab('resumen')" id="tab-resumen" class="sidebar-link " title="Consolidado General" aria-label="Consolidado General"><i class="fa-solid fa-chart-pie mr-1.5 text-slate-400"></i><span class="sidebar-label">Consolidado General</span></button>
+        <button onclick="switchTab('admin')" id="tab-admin" class="sidebar-link " title="Área Administrativa" aria-label="Área Administrativa"><i class="fa-solid fa-building-user mr-1.5 text-indigo-400"></i><span class="sidebar-label">Área Administrativa</span></button>
+        <button onclick="switchTab('archivo')" id="tab-archivo" class="sidebar-link " title="Archivo Central" aria-label="Archivo Central"><i class="fa-solid fa-box-archive mr-1.5 text-amber-400"></i><span class="sidebar-label">Archivo Central</span></button>
+        <button onclick="switchTab('saip')" id="tab-saip" class="sidebar-link active-tab" title="Acceso a la Información Pública" aria-label="Acceso a la Información Pública"><i class="fa-solid fa-file-shield mr-1.5 text-blue-400"></i><span class="sidebar-label">Acceso a la Información Pública</span></button>
+        <button onclick="switchTab('mesapartes')" id="tab-mesapartes" class="sidebar-link " title="Mesa de Partes" aria-label="Mesa de Partes"><i class="fa-solid fa-envelope-open-text mr-1.5 text-sky-400"></i><span class="sidebar-label">Mesa de Partes</span></button>
+        <button onclick="switchTab('atencion')" id="tab-atencion" class="sidebar-link " title="Atención a la Ciudadanía" aria-label="Atención a la Ciudadanía"><i class="fa-solid fa-headset mr-1.5 text-pink-400"></i><span class="sidebar-label">Atención a la Ciudadanía</span></button>
+        <button onclick="switchTab('mensajeria')" id="tab-mensajeria" class="sidebar-link " title="Mensajería" aria-label="Mensajería"><i class="fa-solid fa-paper-plane mr-1.5 text-teal-400"></i><span class="sidebar-label">Mensajería</span></button>
+        <button onclick="switchTab('cendoc')" id="tab-cendoc" class="sidebar-link " title="CENDOC" aria-label="CENDOC"><i class="fa-solid fa-book-bookmark mr-1.5 text-purple-400"></i><span class="sidebar-label">CENDOC</span></button>
+    </nav>
+    <button type="button" id="sidebar-toggle" aria-expanded="true" aria-controls="sidebar" onclick="const c=document.body.classList.toggle('sidebar-collapsed');this.setAttribute('aria-expanded',String(!c));this.querySelector('i').className='fa-solid '+(c?'fa-angles-right':'fa-angles-left');" title="Contraer o ampliar menú"><i class="fa-solid fa-angles-left"></i><span class="sidebar-label">Contraer menú</span></button>
+  </aside>
 
   <!-- Header Institucional -->
   <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50 no-print">
@@ -49,19 +89,6 @@
       </div>
     </div>
 
-    <!-- Navegación -->
-    <nav class="bg-slate-900 border-b border-slate-800 text-slate-300 text-xs md:text-sm">
-      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto space-x-2 md:space-x-4">
-        <button onclick="switchTab('resumen')" id="tab-resumen" class="py-3 px-3 border-b-2 border-transparent hover:text-white transition whitespace-nowrap"><i class="fa-solid fa-chart-pie mr-1.5 text-slate-400"></i>Consolidado General</button>
-        <button onclick="switchTab('admin')" id="tab-admin" class="py-3 px-3 border-b-2 border-transparent hover:text-white transition whitespace-nowrap"><i class="fa-solid fa-building-user mr-1.5 text-indigo-400"></i>Área Administrativa</button>
-        <button onclick="switchTab('archivo')" id="tab-archivo" class="py-3 px-3 border-b-2 border-transparent hover:text-white transition whitespace-nowrap"><i class="fa-solid fa-box-archive mr-1.5 text-amber-400"></i>Archivo Central</button>
-        <button onclick="switchTab('saip')" id="tab-saip" class="py-3 px-3 active-tab border-b-2 border-transparent hover:text-white transition whitespace-nowrap"><i class="fa-solid fa-file-shield mr-1.5 text-blue-400"></i>Acceso a la Información Pública</button>
-        <button onclick="switchTab('mesapartes')" id="tab-mesapartes" class="py-3 px-3 border-b-2 border-transparent hover:text-white transition whitespace-nowrap"><i class="fa-solid fa-envelope-open-text mr-1.5 text-slate-400"></i>Mesa de Partes</button>
-        <button onclick="switchTab('atencion')" id="tab-atencion" class="py-3 px-3 border-b-2 border-transparent hover:text-white transition whitespace-nowrap"><i class="fa-solid fa-headset mr-1.5 text-slate-400"></i>Atención a la Ciudadanía</button>
-        <button onclick="switchTab('mensajeria')" id="tab-mensajeria" class="py-3 px-3 border-b-2 border-transparent hover:text-white transition whitespace-nowrap"><i class="fa-solid fa-paper-plane mr-1.5 text-teal-400"></i>Mensajería</button>
-        <button onclick="switchTab('cendoc')" id="tab-cendoc" class="py-3 px-3 border-b-2 border-transparent hover:text-white transition whitespace-nowrap"><i class="fa-solid fa-book-bookmark mr-1.5 text-slate-400"></i>CENDOC</button>
-      </div>
-    </nav>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-6">
