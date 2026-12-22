@@ -1073,14 +1073,8 @@
 
       let filtered = rawArchivoData.filter(row => {
         const mesRow = getFieldValue(row, ['MES', 'Mes']).trim().toUpperCase().replace('SEPTIEMBRE', 'SETIEMBRE');
-        const fechaPrest = getFieldValue(row, ['DIA PREST.', 'DIA PREST', 'FECHA']);
-        
-        let rowYear = '2026';
-        if (fechaPrest) {
-          const dt = parseDatePeruvian(fechaPrest);
-          if (dt) rowYear = String(dt.getFullYear());
-        }
-
+        // La matriz SERVICIOS corresponde al ejercicio 2026; MES define el periodo.
+        const rowYear = '2026';
         if (selectedYear !== 'ALL' && rowYear !== selectedYear) return false;
         if (selectedMonth !== 'ALL' && mesRow !== selectedMonth) return false;
 
