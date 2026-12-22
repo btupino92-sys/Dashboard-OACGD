@@ -854,14 +854,14 @@
         <p class="text-xs text-slate-500">Los importes mensuales corresponden a las columnas de la matriz; las fechas de inicio/término son datos de referencia de las órdenes registradas. La proyección, el saldo y el avance son anuales, incluso al filtrar un mes.</p>`;
       }
       function panelReq(){
-        const list=inPeriod('req'), undated=state.req.rows.filter(r=>!r.period), emitted=list.filter(reqStatus), pending=list.filter(enTramite), all=inYear('req');
+        const dated=inPeriod('req'), undated=state.req.rows.filter(r=>!r.period), undatedPending=undated.filter(enTramite), list=[...dated,...undatedPending], emitted=list.filter(reqStatus), pending=list.filter(enTramite), all=inYear('req');
         const headers=['N.°','Tipo','N.° requerimiento / O.C.','Área','Descripción','Fecha de emisión','Monto (S/)','Estado','Observaciones'];
         const map=r=>[r.number,r.type,r.code,r.area,r.description,r.date,money(r.amount),r.status,r.notes];
-        return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${box('Requerimientos y O.C.',list.length,periodName())}${box('Monto registrado',money(sum(list,r=>r.amount)),list.filter(r=>r.amount==null).length+' sin monto registrado')}${box('Emitidos',emitted.length,money(sum(emitted,r=>r.amount)),'emerald')}${box('En trámite',pending.length,'Con fecha en el periodo','amber')}</div>
+        return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${box('Requerimientos y O.C.',list.length,periodName()+' + trámites sin fecha')}${box('Monto registrado',money(sum(list,r=>r.amount)),list.filter(r=>r.amount==null).length+' sin monto registrado')}${box('Emitidos',emitted.length,money(sum(emitted,r=>r.amount)),'emerald')}${box('En trámite',pending.length,undatedPending.length+' sin fecha de emisión','amber')}</div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${chart('Montos registrados por mes · '+yearFilter(),[{label:'Monto',color:'#4f46e5',values:months.map((m,i)=>sum(all.filter(r=>r.period.month===i+1),r=>r.amount))}])}${breakdown('Distribución por tipo',list,r=>r.type,r=>r.amount)}</div>
         ${breakdown('Estado de requerimientos',list,r=>r.status,r=>r.amount)}
-        <div>${tableTitle('Requerimientos del periodo',list.length)}${table(headers,list.map(map))}</div>
-        <div class="border border-amber-200 bg-amber-50/50 rounded-lg p-3"><h4 class="font-bold text-sm text-amber-900 mb-1">Registros sin fecha de emisión · ${undated.length}</h4><p class="text-xs text-slate-600 mb-3">No se asignan a ningún año o mes; se muestran por separado para seguimiento. ${undated.filter(enTramite).length} en trámite.</p>${table(headers,undated.map(map),false)}</div>
+        <div>${tableTitle('Requerimientos del periodo y trámites sin fecha',list.length)}${table(headers,list.map(map))}</div>
+        <div class="border border-amber-200 bg-amber-50/50 rounded-lg p-3"><h4 class="font-bold text-sm text-amber-900 mb-1">Registros sin fecha de emisión · ${undated.length}</h4><p class="text-xs text-slate-600 mb-3">Los registros en trámite sin fecha se incluyen en los indicadores y en el detalle, independientemente del periodo seleccionado; no se asignan a la evolución mensual. ${undated.filter(enTramite).length} en trámite.</p>${table(headers,undated.map(map),false)}</div>
         <p class="text-xs text-slate-500">El monto de un requerimiento emitido no necesariamente equivale a un gasto pagado.</p>`;
       }
       function panelCaja(){
