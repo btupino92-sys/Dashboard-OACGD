@@ -853,20 +853,20 @@
       function renderCards(year,month){
         $('cendocCards').innerHTML=defs.map(def=>{
           const metric=selectedMetric(def,year,month),a=annual(def,year);
-          const unit=metric.value===null?'Sin registro':def.unit;
-          let foot=def.mode==='flow' ? (month?'Acumulado informado: '+fmt(a.value)+' · '+a.coverage+'/12 meses':'Cobertura: '+a.coverage+'/12 meses informados') :
-            (metric.reference?'Cifra de referencia; no es producción mensual':metric.value!=null?'Corte confirmado'+(month?'':' · '+months[a.latest.month-1]+' '+year):'Sin corte confirmado para el periodo');
-          // Keep the collection indicator visible even when the selected month is empty.
-          // Annual context is labelled separately and never treated as monthly production.
+          let value=metric.value;
+          let foot=month?'Acumulado informado: '+fmt(a.value)+' · '+a.coverage+'/12 meses':'Cobertura: '+a.coverage+'/12 meses informados';
           if(def.mode==='stock'){
-            if(month&&metric.reference)foot='Valor de referencia de la matriz; no es un dato mensual confirmado.';
-            else if(month&&metric.value===null)foot='Sin dato mensual registrado.';
-            else if(month)foot='Corte confirmado: '+months[month-1]+' '+year;
-            else foot=a.latest?'Último corte confirmado: '+months[a.latest.month-1]+' '+year:'Sin corte confirmado en el año.';
+            // Collection totals represent the latest available cumulative stock, not monthly additions.
+            // The month filter affects the activity indicators, not the collection total.
+            const cutoff=year===currentYear?currentMonth:year<currentYear?12:0;
+            const available=rowsFor(year,def.id).filter(r=>r.month<=cutoff&&r.amount!==null);
+            const recorded=available.filter(r=>!r.reference);
+            const latest=recorded[recorded.length-1]||available[available.length-1];
+            value=latest?.amount??null;
+            foot=value===null?'Sin total registrado para el año':year===currentYear?'Total acumulado al último corte registrado':'Total acumulado al último corte del año';
           }
-          const context=def.mode==='stock'&&month&&a.latest&&(metric.reference||metric.value===null)
-            ?'<div class="mt-2 rounded-lg bg-slate-50 px-2 py-2 text-xs text-slate-600"><span class="font-bold text-slate-800">'+fmt(a.latest.amount)+' '+esc(def.unit)+'</span><div>Último corte confirmado del año: '+months[a.latest.month-1]+' '+year+'</div></div>':'';
-          return '<div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow min-w-0"><div class="flex justify-between gap-2 items-start"><div class="text-xs uppercase tracking-wide font-semibold text-slate-500">'+esc(def.short)+'</div><div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="color:'+def.color+';background:'+def.color+'16"><i class="fa-solid '+def.icon+'"></i></div></div><div class="text-2xl font-extrabold mt-2 tabular-nums" style="color:'+def.color+'">'+fmt(metric.value)+'</div><div class="text-xs text-slate-500 mt-1">'+esc(unit)+(metric.reference?' · referencia':'')+'</div><div class="border-t border-slate-100 pt-2 mt-3 text-xs text-slate-500">'+esc(foot)+'</div>'+context+'</div>';
+          const unit=value===null?'Sin registro':def.unit;
+          return '<div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow min-w-0"><div class="flex justify-between gap-2 items-start"><div class="text-xs uppercase tracking-wide font-semibold text-slate-500">'+esc(def.short)+'</div><div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="color:'+def.color+';background:'+def.color+'16"><i class="fa-solid '+def.icon+'"></i></div></div><div class="text-2xl font-extrabold mt-2 tabular-nums" style="color:'+def.color+'">'+fmt(value)+'</div><div class="text-xs text-slate-500 mt-1">'+esc(unit)+'</div><div class="border-t border-slate-100 pt-2 mt-3 text-xs text-slate-500">'+esc(foot)+'</div></div>';
         }).join('');
       }
       function renderCharts(year,month){
