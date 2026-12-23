@@ -865,7 +865,7 @@
             value=latest?.amount??null;
             foot=value===null?'Sin total registrado para el año':year===currentYear?'Total acumulado al último corte registrado':'Total acumulado al último corte del año';
           }
-          const unit=value===null?'Sin registro':def.unit;
+          const unit=value===null?'Sin registro':def.id==='repo'?'Materiales bibliográficos documentales':def.id==='koha'?'Ejemplares catalogados':def.unit;
           return '<div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow min-w-0"><div class="flex justify-between gap-2 items-start"><div class="text-xs uppercase tracking-wide font-semibold text-slate-500">'+esc(def.short)+'</div><div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="color:'+def.color+';background:'+def.color+'16"><i class="fa-solid '+def.icon+'"></i></div></div><div class="text-2xl font-extrabold mt-2 tabular-nums" style="color:'+def.color+'">'+fmt(value)+'</div><div class="text-xs text-slate-500 mt-1">'+esc(unit)+'</div><div class="border-t border-slate-100 pt-2 mt-3 text-xs text-slate-500">'+esc(foot)+'</div></div>';
         }).join('');
       }
