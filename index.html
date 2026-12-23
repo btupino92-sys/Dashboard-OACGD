@@ -60,10 +60,10 @@
     <div class="sidebar-brand"><div class="brand-icon"><i class="fa-solid fa-landmark"></i></div><div class="sidebar-label"><strong>OACGD</strong><small>Dashboard MIMP</small></div></div>
     <div class="sidebar-heading sidebar-label">GESTIÓN INSTITUCIONAL</div>
     <nav aria-label="Módulos del dashboard">
-        <button onclick="switchTab('resumen')" id="tab-resumen" class="sidebar-link " title="Consolidado General" aria-label="Consolidado General"><i class="fa-solid fa-chart-pie mr-1.5 text-slate-400"></i><span class="sidebar-label">Consolidado General</span></button>
+        <button onclick="switchTab('resumen')" id="tab-resumen" class="sidebar-link active-tab" title="Consolidado General" aria-label="Consolidado General"><i class="fa-solid fa-chart-pie mr-1.5 text-slate-400"></i><span class="sidebar-label">Consolidado General</span></button>
         <button onclick="switchTab('admin')" id="tab-admin" class="sidebar-link " title="Área Administrativa" aria-label="Área Administrativa"><i class="fa-solid fa-building-user mr-1.5 text-indigo-400"></i><span class="sidebar-label">Área Administrativa</span></button>
         <button onclick="switchTab('archivo')" id="tab-archivo" class="sidebar-link " title="Archivo Central" aria-label="Archivo Central"><i class="fa-solid fa-box-archive mr-1.5 text-amber-400"></i><span class="sidebar-label">Archivo Central</span></button>
-        <button onclick="switchTab('saip')" id="tab-saip" class="sidebar-link active-tab" title="Acceso a la Información Pública" aria-label="Acceso a la Información Pública"><i class="fa-solid fa-file-shield mr-1.5 text-blue-400"></i><span class="sidebar-label">Acceso a la Información Pública</span></button>
+        <button onclick="switchTab('saip')" id="tab-saip" class="sidebar-link " title="Acceso a la Información Pública" aria-label="Acceso a la Información Pública"><i class="fa-solid fa-file-shield mr-1.5 text-blue-400"></i><span class="sidebar-label">Acceso a la Información Pública</span></button>
         <button onclick="switchTab('mesapartes')" id="tab-mesapartes" class="sidebar-link " title="Mesa de Partes" aria-label="Mesa de Partes"><i class="fa-solid fa-envelope-open-text mr-1.5 text-sky-400"></i><span class="sidebar-label">Mesa de Partes</span></button>
         <button onclick="switchTab('atencion')" id="tab-atencion" class="sidebar-link " title="Atención a la Ciudadanía" aria-label="Atención a la Ciudadanía"><i class="fa-solid fa-headset mr-1.5 text-pink-400"></i><span class="sidebar-label">Atención a la Ciudadanía</span></button>
         <button onclick="switchTab('mensajeria')" id="tab-mensajeria" class="sidebar-link " title="Mensajería" aria-label="Mensajería"><i class="fa-solid fa-paper-plane mr-1.5 text-teal-400"></i><span class="sidebar-label">Mensajería</span></button>
@@ -154,7 +154,7 @@
         <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
           <div class="flex justify-between items-center text-slate-500 text-xs font-semibold uppercase tracking-wider">
             <span>Docs Solicitados</span>
-            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-files"></i></div>
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-file-lines"></i></div>
           </div>
           <div class="text-3xl font-extrabold text-blue-600 mt-2" id="kpi-total-docs-archivo">0</div>
           <p class="text-xs text-blue-600 mt-1 font-semibold" id="kpi-prom-docs-servicio">0.0 docs / servicio</p>
@@ -272,7 +272,7 @@
     </section>
 
     <!-- 2. SECCIÓN ACCESO A LA INFORMACIÓN PÚBLICA (SAIP) -->
-    <section id="sec-saip" class="space-y-6">
+    <section id="sec-saip" class="hidden space-y-6">
       <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
         <div>
           <h2 class="text-base md:text-lg font-bold text-slate-900">Matriz de Acceso a la Información Pública (SAIP)</h2>
@@ -1194,7 +1194,7 @@
   </script>
 
     <!-- VISTA EJECUTIVA TRANSVERSAL -->
-    <section id="sec-resumen" class="hidden space-y-4">
+    <section id="sec-resumen" class="space-y-4">
       <div class="bg-white p-6 rounded-xl border border-slate-200 card-shadow">
         <div class="flex items-center gap-3 text-blue-900 mb-2">
           <i class="fa-solid fa-circle-info text-xl text-blue-600"></i>
@@ -1257,6 +1257,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      switchTab('resumen');
       initializeCurrentPeriod();
       fetchArchivoData();
       fetchSaipData();
