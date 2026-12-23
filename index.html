@@ -655,12 +655,280 @@
     </section>
 
     <!-- 6. SECCIÓN CENDOC -->
-    <section id="sec-cendoc" class="hidden space-y-4">
-      <div class="bg-white p-6 rounded-xl border border-slate-200 card-shadow">
-        <h3 class="font-bold text-base text-slate-800">Módulos de CENDOC</h3>
-        <p class="text-xs text-slate-500 mt-1">Próximamente disponible.</p>
+    <section id="sec-cendoc" class="hidden space-y-5">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+        <div>
+          <h2 class="text-base md:text-lg font-bold text-slate-900"><i class="fa-solid fa-book-open text-purple-600 mr-2"></i>Centro de Documentación – CENDOC</h2>
+          <p class="text-xs text-slate-500 mt-1">Seguimiento de servicios, agenda cultural, publicaciones y colecciones bibliográficas.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs">
+          <label class="flex items-center gap-1 font-medium text-slate-600" for="cendocYear">Año
+            <select id="cendocYear" class="bg-white border border-slate-300 rounded px-2 py-1 font-bold text-slate-800"></select>
+          </label>
+          <label class="flex items-center gap-1 font-medium text-slate-600" for="cendocMonth">Mes
+            <select id="cendocMonth" class="bg-white border border-slate-300 rounded px-2 py-1 text-slate-800"></select>
+          </label>
+          <button id="cendocRefresh" type="button" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded font-semibold"><i class="fa-solid fa-rotate mr-1"></i>Actualizar</button>
+          <a href="https://docs.google.com/spreadsheets/d/1EhRZvCNcgRzSsF1TmofxzFqXgrw1WZZQBNlXld0o5-Q/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="text-purple-700 hover:underline font-medium"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Matriz fuente</a>
+        </div>
       </div>
+
+      <div id="cendocStatus" aria-live="polite" role="status"></div>
+      <div id="cendocContent" class="hidden space-y-5">
+        <div id="cendocCards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4"></div>
+
+        <div class="bg-white p-4 md:p-5 rounded-xl border border-slate-200 card-shadow space-y-4">
+          <div class="flex flex-wrap justify-between items-start gap-2">
+            <div><h3 class="font-bold text-slate-800"><i class="fa-solid fa-chart-column mr-2 text-purple-600"></i>Evolución mensual de los indicadores</h3><p class="text-xs text-slate-500 mt-1">Año seleccionado · las cantidades no informadas no se representan como cero.</p></div>
+            <span id="cendocChartPeriod" class="text-xs font-semibold text-purple-700 bg-purple-50 px-3 py-1 rounded-full"></span>
+          </div>
+          <div id="cendocCharts" class="grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
+          <p class="text-xs text-slate-500">Repositorio Digital y KOHA: sus indicadores se mantienen visibles en todos los periodos. Los gráficos muestran únicamente cortes confirmados; las cifras de referencia no se suman ni se consideran producción mensual.</p>
+        </div>
+
+        <div class="bg-white p-4 md:p-5 rounded-xl border border-slate-200 card-shadow">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div><h3 class="font-bold text-slate-800"><i class="fa-solid fa-table mr-2 text-purple-600"></i>Cuadro estadístico mensual</h3><p class="text-xs text-slate-500 mt-1">Resumen de enero a diciembre y acumulado del año.</p></div>
+          </div>
+          <div id="cendocMonthlyTable" class="overflow-x-auto"></div>
+          <p class="text-xs text-slate-500 mt-3">— Sin registro. <strong>Ref.</strong> = dato de referencia, no producción mensual. Los indicadores de colección utilizan el último corte confirmado del año y no se suman.</p>
+        </div>
+
+        <div class="bg-white p-4 md:p-5 rounded-xl border border-slate-200 card-shadow">
+          <h3 class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-chart-line mr-2 text-purple-600"></i>Comparativo histórico anual</h3>
+          <p class="text-xs text-slate-500 mb-3">Acumulados informados y últimos cortes confirmados; una cobertura parcial no equivale a un año completo.</p>
+          <div id="cendocHistorical" class="overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-white p-4 md:p-5 rounded-xl border border-slate-200 card-shadow">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div><h3 class="font-bold text-slate-800"><i class="fa-solid fa-calendar-days mr-2 text-purple-600"></i>Detalle y observaciones del periodo</h3><p id="cendocDetailPeriod" class="text-xs text-slate-500 mt-1"></p></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="cendocIndicator" class="text-xs font-medium text-slate-600">Indicador</label>
+              <select id="cendocIndicator" class="text-xs max-w-full border border-slate-300 rounded px-2 py-1.5 bg-white"></select>
+              <button id="cendocExport" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded px-3 py-2 text-xs font-semibold disabled:opacity-50"><i class="fa-solid fa-file-excel mr-1"></i>Exportar Excel</button>
+            </div>
+          </div>
+          <div id="cendocDetails" class="overflow-x-auto"></div>
+        </div>
+      </div>
+      <input type="file" id="cendocCsv" accept=".csv,text/csv" class="hidden">
     </section>
+  <script>
+    (() => {
+      'use strict';
+      const source = 'https://docs.google.com/spreadsheets/d/1EhRZvCNcgRzSsF1TmofxzFqXgrw1WZZQBNlXld0o5-Q/export?format=csv&gid=0';
+      const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
+      const defs = [
+        {id:'assist',name:'Asistencias en el CENDOC',short:'Asistencias CENDOC',unit:'asistencias',icon:'fa-users',color:'#7c3aed',mode:'flow'},
+        {id:'culture',name:'Asistencias a la agenda cultural',short:'Agenda cultural',unit:'asistencias',icon:'fa-calendar-check',color:'#2563eb',mode:'flow'},
+        {id:'pub',name:'Publicaciones incorporadas',short:'Publicaciones incorporadas',unit:'publicaciones',icon:'fa-book',color:'#0d9488',mode:'flow'},
+        {id:'repo',name:'Materiales bibliográficos cargados en el Repositorio Digital',short:'Repositorio Digital',unit:'materiales',icon:'fa-folder-open',color:'#9333ea',mode:'stock'},
+        {id:'koha',name:'Ejemplares catalogados en KOHA',short:'KOHA',unit:'ejemplares',icon:'fa-book-bookmark',color:'#d97706',mode:'stock'}
+      ];
+      const $ = id=>document.getElementById(id);
+      const clean = v=>String(v??'').trim();
+      const norm = v=>clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+      const esc = v=>clean(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const isRef = note=>/no constituye dato mensual|no es un dato mensual|total de referencia|referencia al corte|dato mensual no verificado/.test(norm(note));
+      const count = value=>{
+        let s=clean(value).replace(/[\s\u00a0]/g,'');
+        if(!s)return null;
+        // El indicador registra cantidades enteras: 2,450 y 2.450 son 2450.
+        if(/^\d{1,3}([,.]\d{3})+$/.test(s))s=s.replace(/[,.]/g,'');
+        if(!/^\d+$/.test(s))return null;
+        const n=Number(s);return Number.isSafeInteger(n)?n:null;
+      };
+      const fmt = v=>v==null?'—':new Intl.NumberFormat('es-PE').format(v);
+      const now = new Intl.DateTimeFormat('en-GB',{timeZone:'America/Lima',year:'numeric',month:'2-digit'}).formatToParts(new Date());
+      const currentYear=+now.find(p=>p.type==='year').value,currentMonth=+now.find(p=>p.type==='month').value;
+      const selectedYear=()=>+$('cendocYear').value,selectedMonth=()=>+$('cendocMonth').value;
+      const periodLabel=()=>selectedMonth()?months[selectedMonth()-1]+' '+selectedYear():'Enero a diciembre '+selectedYear();
+      let started=false, generation=0, state={rows:[],issues:[],origin:'',last:''}, charts=[], detailRows=[];
+
+      function parseRows(matrix){
+        const headers=['ano','mes n.°','mes','indicador','cantidad','observaciones'];
+        const header=matrix.findIndex(row=>headers.every(h=>row.map(norm).includes(h)));
+        if(header<0)throw new Error('No se encontraron los encabezados de la matriz de indicadores CENDOC.');
+        const keys=matrix[header].map(norm);
+        const value=(row,key)=>clean(row[keys.indexOf(key)]);
+        const byName=new Map(defs.map(d=>[norm(d.name),d]));
+        const records=new Map(),issues=[];
+        matrix.slice(header+1).forEach((row,i)=>{
+          const year=+value(row,'ano'),month=+value(row,'mes n.°'),indicator=value(row,'indicador'),raw=value(row,'cantidad'),notes=value(row,'observaciones');
+          if(!year&&!month&&!indicator&&!raw&&!notes)return;
+          const def=byName.get(norm(indicator));
+          if(!def||!Number.isInteger(year)||year<1900||year>2200||!Number.isInteger(month)||month<1||month>12){
+            issues.push('Registro no reconocido: '+(indicator||'sin indicador')+'.'); return;
+          }
+          const amount=count(raw),reference=def.mode==='stock'&&isRef(notes);
+          if(raw&&amount===null)issues.push('Cantidad no válida en '+def.short+' ('+months[month-1]+' '+year+').');
+          const key=year+'|'+month+'|'+def.id;
+          const record={year,month,id:def.id,name:def.name,amount,notes,reference};
+          if(records.has(key)){
+            issues.push('Registro duplicado en '+def.short+' ('+months[month-1]+' '+year+'); se conserva el primer dato informado.');
+            if(records.get(key).amount!==null)return;
+          }
+          records.set(key,record);
+        });
+        return {rows:[...records.values()],issues};
+      }
+      function rowsFor(year,id){return state.rows.filter(r=>r.year===year&&r.id===id).sort((a,b)=>a.month-b.month);}
+      function monthRecord(year,id,month){return rowsFor(year,id).find(r=>r.month===month);}
+      function annual(def,year){
+        const rows=rowsFor(year,def.id),valid=rows.filter(r=>r.amount!==null&&!r.reference);
+        const latest=valid[valid.length-1];
+        if(def.mode==='stock')return {value:latest?latest.amount:null,coverage:valid.length,latest};
+        return {value:valid.length?valid.reduce((a,r)=>a+r.amount,0):null,coverage:valid.length,latest};
+      }
+      function selectedMetric(def,year,month){
+        const annualData=annual(def,year);
+        if(!month)return {...annualData,reference:false};
+        const row=monthRecord(year,def.id,month);
+        return {value:row?.amount??null,reference:!!row?.reference,latest:annualData.latest,coverage:row?.amount!=null&&!row.reference?1:0,record:row};
+      }
+      function init(){
+        $('cendocMonth').replaceChildren(new Option('Todos los meses','0'),...months.map((m,i)=>new Option(m,String(i+1))));
+        $('cendocMonth').value=String(currentMonth);
+        refreshYears();
+        $('cendocIndicator').replaceChildren(new Option('Todos los indicadores','ALL'),...defs.map(d=>new Option(d.short,d.id)));
+        $('cendocYear').addEventListener('change',render);
+        $('cendocMonth').addEventListener('change',render);
+        $('cendocIndicator').addEventListener('change',renderDetail);
+        $('cendocRefresh').addEventListener('click',load);
+        $('cendocExport').addEventListener('click',exportDetail);
+        $('cendocStatus').addEventListener('click',e=>{
+          if(e.target.closest('[data-cendoc-import]'))$('cendocCsv').click();
+        });
+        $('cendocCsv').addEventListener('change',()=>{
+          const file=$('cendocCsv').files[0];$('cendocCsv').value='';
+          if(!file)return;
+          // Prevent an earlier HTTP response from overriding the local import.
+          const request=++generation;
+          if(typeof Papa==='undefined'){failure('El lector CSV no está disponible.');return;}
+          Papa.parse(file,{header:false,skipEmptyLines:'greedy',complete:r=>{if(request===generation)accept(r.data,'CSV local');},error:()=>{if(request===generation)failure('No se pudo leer el CSV.');}});
+        });
+        $('tab-cendoc').addEventListener('click',()=>{
+          if(!started){started=true;load();}
+          else if(state.origin)requestAnimationFrame(()=>render());
+        });
+      }
+      function refreshYears(){
+        const years=[...new Set([currentYear,...state.rows.map(r=>r.year)])].sort((a,b)=>b-a);
+        const sel=$('cendocYear'),old=+sel.value||currentYear;
+        sel.replaceChildren(...years.map(y=>new Option(String(y),String(y))));
+        sel.value=String(years.includes(old)?old:currentYear);
+      }
+      function setStatus(message,kind){
+        const styles={loading:'bg-purple-50 text-purple-800 border-purple-200',error:'bg-amber-50 text-amber-900 border-amber-200',ok:'bg-emerald-50 text-emerald-800 border-emerald-200'};
+        const icon={loading:'fa-spinner fa-spin',error:'fa-triangle-exclamation',ok:'fa-circle-check'};
+        $('cendocStatus').innerHTML='<div class="rounded-lg border p-3 text-xs flex flex-wrap items-center justify-between gap-2 '+styles[kind]+'"><span><i class="fa-solid '+icon[kind]+' mr-2"></i>'+esc(message)+'</span>'+(kind==='error'?'<button type="button" data-cendoc-import class="bg-white border border-amber-300 rounded px-3 py-1 font-semibold">Importar CSV local</button>':'')+'</div>';
+      }
+      function failure(message){
+        $('cendocRefresh').disabled=false;
+        setStatus(message+' '+(state.origin?'Se conserva la última carga correcta.':'Verifica el acceso a la matriz o importa el CSV de la pestaña.'),'error');
+      }
+      function accept(matrix,origin){
+        try{
+          const parsed=parseRows(matrix);
+          state={...parsed,origin,last:new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',dateStyle:'short',timeStyle:'short'}).format(new Date())};
+          refreshYears();$('cendocRefresh').disabled=false;
+          setStatus(origin+' · '+state.rows.length+' registros de indicadores · Actualizado: '+state.last+(state.issues.length?' · '+state.issues.length+' observaciones de consistencia':''),'ok');
+          render();
+        }catch(e){failure(e.message);}
+      }
+      function load(){
+        const request=++generation; started=true;
+        if(typeof Papa==='undefined'){failure('No se cargó el lector CSV.');return;}
+        $('cendocRefresh').disabled=true;setStatus('Consultando la matriz de indicadores…','loading');
+        let finished=false;
+        const finish=(err,matrix)=>{
+          if(finished||request!==generation)return;
+          finished=true;clearTimeout(timer);
+          if(err)failure(err);else accept(matrix,'Google Sheets');
+        };
+        const timer=setTimeout(()=>finish('No se pudo acceder a Google Sheets dentro del tiempo de espera.'),20000);
+        Papa.parse(source+'&_='+Date.now(),{download:true,header:false,skipEmptyLines:'greedy',complete:r=>finish(null,r.data),error:()=>finish('No se pudo conectar con Google Sheets.')});
+      }
+      function renderCards(year,month){
+        $('cendocCards').innerHTML=defs.map(def=>{
+          const metric=selectedMetric(def,year,month),a=annual(def,year);
+          const unit=metric.value===null?'Sin registro':def.unit;
+          let foot=def.mode==='flow' ? (month?'Acumulado informado: '+fmt(a.value)+' · '+a.coverage+'/12 meses':'Cobertura: '+a.coverage+'/12 meses informados') :
+            (metric.reference?'Cifra de referencia; no es producción mensual':metric.value!=null?'Corte confirmado'+(month?'':' · '+months[a.latest.month-1]+' '+year):'Sin corte confirmado para el periodo');
+          // Keep the collection indicator visible even when the selected month is empty.
+          // Annual context is labelled separately and never treated as monthly production.
+          if(def.mode==='stock'){
+            if(month&&metric.reference)foot='Valor de referencia de la matriz; no es un dato mensual confirmado.';
+            else if(month&&metric.value===null)foot='Sin dato mensual registrado.';
+            else if(month)foot='Corte confirmado: '+months[month-1]+' '+year;
+            else foot=a.latest?'Último corte confirmado: '+months[a.latest.month-1]+' '+year:'Sin corte confirmado en el año.';
+          }
+          const context=def.mode==='stock'&&month&&a.latest&&(metric.reference||metric.value===null)
+            ?'<div class="mt-2 rounded-lg bg-slate-50 px-2 py-2 text-xs text-slate-600"><span class="font-bold text-slate-800">'+fmt(a.latest.amount)+' '+esc(def.unit)+'</span><div>Último corte confirmado del año: '+months[a.latest.month-1]+' '+year+'</div></div>':'';
+          return '<div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow min-w-0"><div class="flex justify-between gap-2 items-start"><div class="text-xs uppercase tracking-wide font-semibold text-slate-500">'+esc(def.short)+'</div><div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="color:'+def.color+';background:'+def.color+'16"><i class="fa-solid '+def.icon+'"></i></div></div><div class="text-2xl font-extrabold mt-2 tabular-nums" style="color:'+def.color+'">'+fmt(metric.value)+'</div><div class="text-xs text-slate-500 mt-1">'+esc(unit)+(metric.reference?' · referencia':'')+'</div><div class="border-t border-slate-100 pt-2 mt-3 text-xs text-slate-500">'+esc(foot)+'</div>'+context+'</div>';
+        }).join('');
+      }
+      function renderCharts(year,month){
+        charts.forEach(c=>c.destroy());charts=[];
+        $('cendocChartPeriod').textContent=String(year)+(month?' · '+months[month-1]:'');
+        const chartAvailable=typeof Chart!=='undefined';
+        $('cendocCharts').innerHTML=defs.map(def=>{
+          const data=months.map((_,i)=>{const r=monthRecord(year,def.id,i+1);return r&&!r.reference?r.amount:null;});
+          const any=data.some(v=>v!==null);
+          return '<div class="border border-slate-200 rounded-xl p-4 min-w-0"><h4 class="font-bold text-sm text-slate-800">'+esc(def.name)+'</h4><p class="text-xs text-slate-500 mt-1 mb-3">'+(def.mode==='stock'?'Existencias: cortes confirmados':'Cantidad por mes')+'</p>'+(any&&chartAvailable?'<div style="height:218px;position:relative"><canvas id="cendocChart-'+def.id+'"></canvas></div>':'<div class="flex items-center justify-center text-center text-sm text-slate-500 bg-slate-50 rounded-lg" style="height:218px">'+(any?'Gráfico no disponible; consulta el cuadro estadístico.':'No hay cantidades confirmadas para este año.')+'</div>')+'</div>';
+        }).join('');
+        if(!chartAvailable)return;
+        defs.forEach(def=>{
+          const canvas=$('cendocChart-'+def.id);if(!canvas)return;
+          const values=months.map((_,i)=>{const r=monthRecord(year,def.id,i+1);return r&&!r.reference?r.amount:null;});
+          try{
+            const chart=new Chart(canvas.getContext('2d'),{
+              type:'bar',data:{labels:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'],datasets:[{label:def.unit,data:values,backgroundColor:months.map((_,i)=>month&&month!==i+1?def.color+'80':def.color),borderRadius:5,maxBarThickness:32,minBarLength:0}]},
+              options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:22,left:4,right:4}},scales:{y:{beginAtZero:true,grace:'15%',ticks:{precision:0},grid:{color:'#e2e8f0'}},x:{grid:{display:false},ticks:{font:{size:10},autoSkip:false,maxRotation:0}}},plugins:{legend:{display:false},datalabels:{anchor:'end',align:'end',offset:4,color:'#111827',font:{weight:'bold',size:11},formatter:v=>v==null?'':fmt(v)},tooltip:{callbacks:{label:c=>c.raw==null?'Sin registro':fmt(c.raw)+' '+def.unit}}}}
+            });charts.push(chart);
+          }catch(e){canvas.parentElement.innerHTML='<div class="text-xs text-slate-500 text-center py-12">Gráfico no disponible; consulta el cuadro estadístico.</div>';}
+        });
+      }
+      const commonTable='w-full text-xs text-left border-collapse min-w-[680px]';
+      const th=(v)=>'<th class="bg-slate-100 p-3 text-slate-700 font-bold text-center border-b border-slate-200">'+esc(v)+'</th>';
+      const td=(v,extra='')=>'<td class="px-3 py-2.5 border-b border-slate-100 text-center '+extra+'">'+v+'</td>';
+      const mark=r=>r?.amount==null?'<span class="text-slate-400">—</span>':fmt(r.amount)+(r.reference?' <span class="text-amber-700 text-[10px] font-semibold">Ref.</span>':'');
+      const annualCell=(d,a)=>a.value==null?'<span class="text-slate-400">—</span>':fmt(a.value)+'<div class="text-[10px] font-normal opacity-80">'+(d.mode==='stock'?'Corte '+months[a.latest.month-1]:a.coverage+'/12 meses')+'</div>';
+      function renderMonthly(year,month){
+        $('cendocMonthlyTable').innerHTML='<table class="'+commonTable+'"><thead><tr>'+['Mes',...defs.map(d=>d.short)].map(th).join('')+'</tr></thead><tbody>'+months.map((m,i)=>'<tr class="'+(month===i+1?'bg-purple-50':'hover:bg-slate-50')+'">'+td(esc(m),'text-left font-semibold text-slate-700')+defs.map(d=>td(mark(monthRecord(year,d.id,i+1)),'tabular-nums')).join('')+'</tr>').join('')+'</tbody><tfoot><tr class="bg-slate-800 text-white font-bold">'+td('Acumulado / corte','text-left')+defs.map(d=>td(annualCell(d,annual(d,year)),'tabular-nums')).join('')+'</tr></tfoot></table>';
+      }
+      function renderHistorical(){
+        const years=[...new Set(state.rows.map(r=>r.year))].sort((a,b)=>a-b);
+        $('cendocHistorical').innerHTML='<table class="'+commonTable+'"><thead><tr>'+['Año',...defs.map(d=>d.short)].map(th).join('')+'</tr></thead><tbody>'+years.map(year=>'<tr class="'+(year===selectedYear()?'bg-purple-50':'hover:bg-slate-50')+'">'+td(year,'font-bold')+defs.map(d=>td(annualCell(d,annual(d,year)),'tabular-nums')).join('')+'</tr>').join('')+'</tbody></table>';
+      }
+      function renderDetail(){
+        const year=selectedYear(),month=selectedMonth(),indicator=$('cendocIndicator').value;
+        detailRows=state.rows.filter(r=>r.year===year&&(!month||r.month===month)&&(indicator==='ALL'||r.id===indicator)).sort((a,b)=>a.month-b.month||defs.findIndex(d=>d.id===a.id)-defs.findIndex(d=>d.id===b.id));
+        $('cendocDetailPeriod').textContent=periodLabel()+' · '+detailRows.length+' registros';
+        $('cendocExport').disabled=!detailRows.length;
+        const warnings=state.issues.length?'<details class="bg-amber-50 border border-amber-200 rounded p-2 mb-3 text-xs text-amber-900"><summary class="cursor-pointer font-semibold">Observaciones de consistencia ('+state.issues.length+')</summary><ul class="list-disc pl-5 mt-2">'+state.issues.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul></details>':'';
+        $('cendocDetails').innerHTML=warnings+'<table class="'+commonTable+'"><thead><tr>'+['Año','Mes','Indicador','Cantidad','Observaciones'].map(th).join('')+'</tr></thead><tbody>'+(detailRows.length?detailRows.map(r=>'<tr class="hover:bg-slate-50">'+td(r.year)+td(esc(months[r.month-1]))+td(esc(r.name),'text-left font-medium')+td(mark(r),'font-semibold tabular-nums')+td(esc(r.notes)||'—','text-left whitespace-pre-wrap break-words').replace('class="','style="min-width:220px;max-width:620px" class="')+'</tr>').join(''):'<tr><td colspan="5" class="text-center text-slate-500 py-8">No hay registros del periodo seleccionado.</td></tr>')+'</tbody></table>';
+      }
+      function exportDetail(){
+        if(typeof XLSX==='undefined'){alert('No se cargó la herramienta de exportación.');return;}
+        if(!detailRows.length)return;
+        const headers=['Año','Mes','Indicador','Cantidad','Tipo de dato','Observaciones'];
+        const rows=detailRows.map(r=>[r.year,months[r.month-1],r.name,r.amount??'',r.amount==null?'Sin registro':r.reference?'Referencia':'Registrado',r.notes]);
+        const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([headers,...rows]);
+        ws['!cols']=[{wch:8},{wch:14},{wch:60},{wch:14},{wch:18},{wch:90}];
+        XLSX.utils.book_append_sheet(wb,ws,'Indicadores CENDOC');
+        XLSX.writeFile(wb,'CENDOC_'+selectedYear()+'_'+(selectedMonth()||'anual')+'.xlsx');
+      }
+      function render(){
+        if(!state.origin)return;
+        $('cendocContent').classList.remove('hidden');
+        const year=selectedYear(),month=selectedMonth();
+        renderCards(year,month);renderCharts(year,month);renderMonthly(year,month);renderHistorical();renderDetail();
+      }
+      init();
+    })();
+  </script>
 
     <!-- 7. SECCIÓN ÁREA ADMINISTRATIVA -->
     <section id="sec-admin" class="hidden space-y-5">
