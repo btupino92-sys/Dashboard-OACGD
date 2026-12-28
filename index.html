@@ -465,12 +465,275 @@
     </section>
 
     <!-- 4. SECCIÓN ATENCIÓN A LA CIUDADANÍA -->
-    <section id="sec-atencion" class="hidden space-y-4">
-      <div class="bg-white p-6 rounded-xl border border-slate-200 card-shadow">
-        <h3 class="font-bold text-base text-slate-800">Módulos de Atención a la Ciudadanía</h3>
-        <p class="text-xs text-slate-500 mt-1">Próximamente disponible.</p>
+    <section id="sec-atencion" class="hidden space-y-5">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="bg-pink-50 text-pink-600 rounded-xl w-11 h-11 flex items-center justify-center"><i class="fa-solid fa-headset text-xl"></i></span>
+            <div><h2 class="text-lg font-bold text-slate-900">Atención a la Ciudadanía</h2><p class="text-xs text-slate-500">Registro, seguimiento y análisis de las atenciones brindadas</p></div>
+          </div>
+          <div class="flex items-center flex-wrap gap-2 text-xs">
+            <span id="acMode" class="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-full font-semibold">Modo de demostración</span>
+            <button id="acRefresh" type="button" class="bg-pink-600 hover:bg-pink-700 text-white rounded px-3 py-2 font-semibold"><i class="fa-solid fa-rotate mr-1"></i> Actualizar</button>
+            <button id="acLogout" type="button" class="hidden border border-slate-300 text-slate-700 rounded px-3 py-2 font-semibold"><i class="fa-solid fa-right-from-bracket mr-1"></i> Cerrar sesión</button>
+          </div>
+        </div>
+        <div id="acStatus" role="status" aria-live="polite" class="mt-3 text-xs text-slate-600"></div>
+        <nav id="acNav" class="flex flex-wrap gap-2 border-t border-slate-100 pt-4 mt-4" aria-label="Vistas de Atención a la Ciudadanía">
+          <button type="button" data-ac-view="stats" class="px-4 py-2.5 rounded-lg text-sm font-semibold bg-pink-600 text-white" aria-selected="true"><i class="fa-solid fa-chart-column mr-2"></i>Indicadores y estadísticas</button>
+          <button type="button" data-ac-view="form" class="px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100" aria-selected="false"><i class="fa-solid fa-clipboard-list mr-2"></i>Registrar atención</button>
+          <button type="button" data-ac-view="tracking" class="px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100" aria-selected="false"><i class="fa-solid fa-list-check mr-2"></i>Seguimiento</button>
+        </nav>
+      </div>
+      <div id="acLoginPane" class="hidden bg-white rounded-xl border border-slate-200 card-shadow p-6">
+        <div class="max-w-md mx-auto space-y-4">
+          <div class="flex gap-3 items-center"><span class="w-11 h-11 bg-pink-50 text-pink-600 rounded-lg flex items-center justify-center"><i class="fa-solid fa-lock text-lg"></i></span><div><h3 class="font-bold text-slate-800">Acceso al equipo de Atención a la Ciudadanía</h3><p class="text-xs text-slate-500">Inicia sesión con las credenciales asignadas por el administrador.</p></div></div>
+          <form id="acLogin" class="space-y-3">
+            <label class="block text-xs font-semibold text-slate-600">Usuario<input name="username" required maxlength="40" autocomplete="username" class="w-full mt-1 border border-slate-300 rounded p-2"></label>
+            <label class="block text-xs font-semibold text-slate-600">Contraseña de acceso<input name="password" type="password" required maxlength="128" autocomplete="current-password" class="w-full mt-1 border border-slate-300 rounded p-2"></label>
+            <p id="acLoginStatus" role="status" aria-live="polite" class="text-xs text-slate-600"></p>
+            <button id="acLoginButton" type="submit" class="w-full bg-pink-600 hover:bg-pink-700 text-white rounded-lg p-2.5 font-semibold text-sm">Ingresar</button>
+          </form>
+        </div>
+      </div>
+      <div id="acDemoBanner" class="rounded-xl bg-amber-50 border border-amber-200 p-3 flex flex-wrap items-center justify-between gap-2 text-sm text-amber-900">
+        <div><strong>Vista de prueba</strong><span class="text-xs block mt-0.5">Sin conexión a la base privada. Utiliza únicamente información ficticia; los registros de prueba no se conservan al recargar.</span></div>
+        <button id="acSeed" type="button" class="bg-white border border-amber-300 px-3 py-1.5 text-xs rounded font-semibold">Cargar ejemplos ficticios</button>
+      </div>
+      <div id="acFilters" class="bg-white p-4 rounded-xl border border-slate-200 card-shadow grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+        <label class="text-xs font-semibold text-slate-600">Año<select id="acYear" class="mt-1 w-full rounded border border-slate-300 bg-white p-2"></select></label>
+        <label class="text-xs font-semibold text-slate-600">Mes<select id="acMonth" class="mt-1 w-full rounded border border-slate-300 bg-white p-2"></select></label>
+        <label class="text-xs font-semibold text-slate-600">Canal<select id="acChannel" class="mt-1 w-full rounded border border-slate-300 bg-white p-2"></select></label>
+        <label class="text-xs font-semibold text-slate-600">Tipo de atención<select id="acType" class="mt-1 w-full rounded border border-slate-300 bg-white p-2"></select></label>
+        <label class="text-xs font-semibold text-slate-600">Estado<select id="acState" class="mt-1 w-full rounded border border-slate-300 bg-white p-2"></select></label>
+        <label class="text-xs font-semibold text-slate-600">Usuario responsable<select id="acOwner" class="mt-1 w-full rounded border border-slate-300 bg-white p-2"></select></label>
+      </div>
+      <div id="acStats" class="space-y-5">
+        <div id="acCards" class="grid grid-cols-2 xl:grid-cols-4 gap-4"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 card-shadow">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-4"><h3 class="font-bold text-slate-800"><i class="fa-solid fa-chart-column text-pink-600 mr-2"></i>Indicadores de atención</h3><button id="acExport" type="button" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded font-semibold"><i class="fa-solid fa-file-excel mr-1"></i> Exportar estadísticas</button></div>
+          <div id="acCharts" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </div>
+        <div id="acRankings" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 card-shadow"><h3 class="font-bold text-sm text-slate-800 mb-2">Control de calidad del registro</h3><div id="acQuality" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div><p class="text-xs text-slate-500 mt-3">Los indicadores cuentan atenciones, no personas únicas. La condición «Atendida» se refiere a la orientación brindada por OACGD, no a la resolución del trámite.</p></div>
+      </div>
+      <div id="acFormPane" class="hidden bg-white border border-slate-200 rounded-xl p-5 card-shadow">
+        <h3 class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-pen-to-square text-pink-600 mr-2"></i>Nueva atención</h3>
+        <p class="text-xs text-slate-500 mb-4">Una atención por registro. Número correlativo, año y mes se generan automáticamente. * Campos obligatorios.</p>
+        <form id="acForm" class="space-y-5">
+          <div><h4 class="font-semibold text-sm text-slate-700 mb-3 border-b pb-2">Datos de la atención</h4><div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <label class="text-xs font-semibold text-slate-600">Fecha *<input name="date" type="date" required min="2020-01-01" max="2035-12-31" class="w-full mt-1 rounded border border-slate-300 p-2"></label>
+            <label class="text-xs font-semibold text-slate-600">Canal de atención *<select name="channel" required class="w-full mt-1 rounded border border-slate-300 p-2"></select></label>
+            <label class="text-xs font-semibold text-slate-600">Tipo de atención *<select name="type" required class="w-full mt-1 rounded border border-slate-300 p-2"></select></label>
+          </div></div>
+          <div><h4 class="font-semibold text-sm text-slate-700 mb-3 border-b pb-2">Caracterización de la persona atendida</h4><div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <label class="text-xs font-semibold text-slate-600">Tipo de documento<select name="docType" required class="w-full mt-1 rounded border border-slate-300 p-2"></select></label>
+            <label class="text-xs font-semibold text-slate-600">Número de documento<input name="doc" data-ac-private type="text" maxlength="30" autocomplete="off" class="w-full mt-1 rounded border border-slate-300 p-2 disabled:bg-slate-100" placeholder="Solo en acceso privado"></label>
+            <label class="text-xs font-semibold text-slate-600">Nombres y apellidos<input name="name" data-ac-private type="text" maxlength="160" autocomplete="off" class="w-full mt-1 rounded border border-slate-300 p-2 disabled:bg-slate-100" placeholder="Solo en acceso privado"></label>
+            <label class="text-xs font-semibold text-slate-600">Edad<input name="age" type="number" min="0" max="120" step="1" class="w-full mt-1 rounded border border-slate-300 p-2" placeholder="No precisa"></label>
+            <label class="text-xs font-semibold text-slate-600">Sexo<select name="sex" required class="w-full mt-1 rounded border border-slate-300 p-2"></select></label>
+            <label class="text-xs font-semibold text-slate-600">Persona con discapacidad<select name="disability" required class="w-full mt-1 rounded border border-slate-300 p-2"></select></label>
+          </div><p class="text-xs text-slate-500 mt-2">El correo personal no se solicita, según la guía de registro. El campo de la estructura original se conserva vacío.</p></div>
+          <div><h4 class="font-semibold text-sm text-slate-700 mb-3 border-b pb-2">Motivo, orientación y seguimiento</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="text-xs font-semibold text-slate-600 md:col-span-2">Motivo de consulta *<textarea name="reason" required maxlength="300" rows="2" placeholder="Describa brevemente el motivo, sin datos personales" class="w-full mt-1 rounded border border-slate-300 p-2"></textarea></label>
+            <label class="text-xs font-semibold text-slate-600">N.º de expediente<input name="file" data-ac-private type="text" maxlength="80" autocomplete="off" placeholder="Solo en acceso privado" class="w-full mt-1 rounded border border-slate-300 p-2 disabled:bg-slate-100"></label>
+            <label class="text-xs font-semibold text-slate-600">Unidad / entidad de destino<input name="destination" type="text" maxlength="160" placeholder="Área MIMP o entidad externa, si corresponde" class="w-full mt-1 rounded border border-slate-300 p-2"></label>
+            <label class="text-xs font-semibold text-slate-600 md:col-span-2">Orientación brindada *<textarea name="guidance" required maxlength="1000" rows="3" placeholder="Describa la orientación concreta, sin DNI, nombres, correos ni expedientes" class="w-full mt-1 rounded border border-slate-300 p-2"></textarea></label>
+            <label class="text-xs font-semibold text-slate-600">Estado de atención *<select name="status" required class="w-full mt-1 rounded border border-slate-300 p-2"></select></label>
+            <label class="text-xs font-semibold text-slate-600">Usuario responsable *<select name="owner" required class="w-full mt-1 rounded border border-slate-300 p-2"></select></label>
+          </div><div id="acStateHint" class="mt-2 text-xs text-slate-500"></div></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-4"><p id="acFormStatus" class="text-xs text-slate-600" role="status" aria-live="polite"></p><div class="flex gap-2"><button id="acClear" type="button" class="border border-slate-300 rounded px-4 py-2 text-sm text-slate-600 font-semibold">Limpiar</button><button id="acSave" type="submit" class="bg-pink-600 hover:bg-pink-700 text-white rounded px-4 py-2 text-sm font-semibold"><i class="fa-solid fa-floppy-disk mr-1"></i>Guardar atención</button></div></div>
+        </form>
+      </div>
+      <div id="acTracking" class="hidden bg-white border border-slate-200 rounded-xl p-4 card-shadow">
+        <div class="flex flex-wrap justify-between gap-3 items-center mb-4"><div><h3 class="font-bold text-slate-800">Seguimiento de atenciones</h3><p class="text-xs text-slate-500">Vista operativa sin nombres, documentos, correos ni expedientes.</p></div><button id="acExportRecords" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded font-semibold"><i class="fa-solid fa-file-excel mr-1"></i> Descargar registros</button><input id="acSearch" type="search" placeholder="Buscar motivo, destino, responsable…" class="border border-slate-300 rounded px-3 py-2 text-xs w-full sm:w-72"></div>
+        <div id="acTrackingTable" class="overflow-x-auto"></div>
+        <div id="acPagination" class="flex flex-wrap gap-2 items-center justify-end text-xs mt-4"></div>
+        <dialog id="acEditDialog" class="w-full max-w-xl p-5 rounded-xl shadow-lg border border-slate-200"><form id="acEditForm" class="space-y-3"><h3 class="font-bold text-slate-800">Actualizar seguimiento</h3><p id="acEditLabel" class="text-xs text-slate-500"></p><label class="text-xs font-semibold block">Estado<select name="status" required class="w-full border rounded p-2 mt-1"></select></label><label class="text-xs font-semibold block">Orientación brindada<textarea name="guidance" required maxlength="1000" rows="4" class="w-full border rounded p-2 mt-1"></textarea></label><p id="acEditStatus" class="text-xs" role="status"></p><div class="flex justify-end gap-2"><button id="acCancelEdit" type="button" class="border rounded px-3 py-2 text-sm">Cancelar</button><button type="submit" class="bg-pink-600 text-white rounded px-3 py-2 text-sm">Guardar cambios</button></div></form></dialog>
       </div>
     </section>
+
+  <script>
+    (() => {
+      'use strict';
+      // Paste the deployed Apps Script /exec URL (or optional HTTPS relay URL).
+      const AC_API_URL='https://script.google.com/macros/s/AKfycbxfnjz5V7mFY-UKekaShea9h0PUjpm2pPbPfEZRvmb0-6djE0YJc6jIrWTPrfKp5hAD6w/exec';
+      const M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
+      const C={channel:['Presencial','Teléfono','Correo electrónico'],type:['Consulta de expedientes','Orientación a la ciudadanía'],status:['Atendida','Pendiente','En seguimiento'],docType:['DNI','Carné de Extranjería','Otro documento','No precisa'],sex:['Femenino','Masculino','No precisa'],disability:['Sí','No','No precisa'],ageGroup:['0–17','18–29','30–44','45–59','60 a más','No precisa']};
+      const colors=['#db2777','#2563eb','#0d9488','#d97706','#7c3aed','#64748b'];
+      const $=id=>document.getElementById(id), clean=x=>String(x??'').trim(), norm=x=>clean(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' '), esc=x=>clean(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const fmt=x=>new Intl.NumberFormat('es-PE').format(x), pct=(x,t)=>t?(x*100/t).toFixed(1)+'%':'—';
+      const dateParts=()=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+      const today=()=>{const p=dateParts();return p.year+'-'+p.month+'-'+p.day};
+      const real=!!AC_API_URL;
+      let rows=[],user=null,ready=!real,view='stats',charts=[],page=1,editId=null,initialized=false,busy=false,requestId=null,token='',sessionEpoch=0;
+      const demoOwners=['Integrante 1','Integrante 2','Integrante 3'];
+      const opts=(el,values,all,prev)=>{el.replaceChildren(...(all?[new Option(all,'')]:[]),...values.map(v=>new Option(v,v)));if([...el.options].some(o=>o.value===prev))el.value=prev;};
+      async function rpc(method,...args){
+        if(!/^https:\/\//.test(AC_API_URL)||!real)throw new Error('La conexión privada todavía no está configurada.');
+        const actions={acGetData:'data',acSaveRecord:'save',acUpdateRecord:'update',login:'login',logout:'logout'};
+        const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
+        const sentToken=token;const body={action:actions[method],token:method==='login'?'':sentToken,args:args};
+        try{
+          const response=await fetch(AC_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(body),redirect:'follow',credentials:'omit',cache:'no-store',signal:ctl.signal,referrerPolicy:'no-referrer'});
+          if(!response.ok)throw new Error('No se pudo conectar con el servicio.');
+          const result=await response.json();
+          if(!result.ok){const error=new Error(result.error||'No se pudo completar la operación.');error.code=result.code;throw error;}
+          return result.data;
+        }catch(error){
+          if(error.code==='AUTH'&&method!=='login'&&sentToken===token){clearSession('La sesión terminó. Vuelve a ingresar.');}
+          if(error.name==='AbortError'||error instanceof TypeError)throw new Error('No se recibió respuesta del servicio. Verifica la conexión y vuelve a intentar.');
+          throw error;
+        }finally{clearTimeout(timer);}
+      }
+      function gate(){
+        const locked=real&&!ready;
+        $('acLoginPane').classList.toggle('hidden',!locked);
+        $('acNav').classList.toggle('hidden',locked);
+        $('acLogout').classList.toggle('hidden',!real||locked);
+        $('acRefresh').disabled=locked;
+        $('acDemoBanner').classList.toggle('hidden',real);
+        if(locked){for(const id of ['acFilters','acStats','acFormPane','acTracking'])$(id).classList.add('hidden');}
+        else show(view);
+      }
+      function clearSession(message='Sesión cerrada.'){
+        sessionEpoch++;token='';user=null;rows=[];ready=false;view='stats';editId=null;requestId=null;charts.forEach(c=>c.destroy());charts=[];
+        for(const id of ['acCards','acCharts','acRankings','acQuality','acTrackingTable','acPagination'])$(id).replaceChildren();
+        $('acForm').reset();$('acEditForm').reset();$('acSearch').value='';$('acFormStatus').textContent='';$('acEditStatus').textContent='';$('acEditLabel').textContent='';
+        if($('acEditDialog').open)$('acEditDialog').close();
+        $('acMode').textContent='Acceso requerido';$('acMode').className='bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-full font-semibold';
+        $('acLoginStatus').textContent=message;status(message);updateFilters(true);formSetup();gate();
+      }
+      async function login(e){
+        e.preventDefault();if(!real||busy)return;
+        const form=$('acLogin'),values=Object.fromEntries(new FormData(form));busy=true;$('acLoginButton').disabled=true;$('acLoginStatus').textContent='Verificando acceso…';
+        try{const result=await rpc('login',{username:clean(values.username),password:values.password});if(!result||typeof result.token!=='string')throw new Error('Respuesta de acceso no válida.');token=result.token;sessionEpoch++;form.reset();await refresh(true);}
+        catch(error){clearSession('No se pudo iniciar sesión. '+error.message);}
+        finally{busy=false;$('acLoginButton').disabled=false;$('acSave').disabled=!ready;}
+      }
+      async function logout(){
+        if(busy||!token)return;
+        const pending=rpc('logout').catch(()=>{});clearSession();await pending;
+      }
+      const status=(message,error=false)=>{$('acStatus').textContent=message;$('acStatus').className='mt-3 text-xs '+(error?'text-rose-700':'text-slate-600');};
+      const ageGroup=v=>v===''||v==null?'No precisa':+v<18?'0–17':+v<30?'18–29':+v<45?'30–44':+v<60?'45–59':'60 a más';
+      const hints={'Atendida':'La orientación de OACGD concluyó; no significa que el trámite haya finalizado.','Pendiente':'Falta información o una respuesta para completar la orientación.','En seguimiento':'Se están realizando coordinaciones o verificaciones.'};
+      function updateFilters(reset=false){
+        const p=dateParts(), years=[...new Set([p.year,...rows.map(r=>r.date.slice(0,4))])].sort().reverse(), ownerValues=[...new Set([...rows.map(r=>r.owner),...(real?(user?[user.label]:[]):demoOwners)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'es'));
+        opts($('acYear'),years,'Todos los años',reset?p.year:$('acYear').value);
+        const old=$('acMonth').value;$('acMonth').replaceChildren(new Option('Todos los meses',''),...M.map((m,i)=>new Option(m,String(i+1).padStart(2,'0'))));$('acMonth').value=reset?p.month:old;
+        for(const [id,key,label] of [['acChannel','channel','Todos los canales'],['acType','type','Todos los tipos'],['acState','status','Todos los estados']])opts($(id),C[key],label,$(id).value);
+        opts($('acOwner'),ownerValues,'Todos los responsables',$('acOwner').value);
+      }
+      function formSetup(reset=true){
+        const f=$('acForm');if(reset){f.reset();requestId=null;}
+        for(const key of ['channel','type','status','docType','sex','disability'])opts(f.elements[key],C[key],null,f.elements[key].value);
+        opts(f.elements.owner,real?(user?[user.label]:[]):demoOwners,null,f.elements.owner.value);
+        if(reset){f.elements.date.value=today();f.elements.docType.value='No precisa';f.elements.sex.value='No precisa';f.elements.disability.value='No precisa';f.elements.status.value='Atendida';}
+        f.querySelectorAll('[data-ac-private]').forEach(e=>{e.disabled=!real||!ready;e.placeholder=real?'Si corresponde':'Solo en acceso privado'});
+        f.elements.owner.disabled=!!real; $('acSave').disabled=!ready||busy;
+        $('acStateHint').textContent=hints[f.elements.status.value]||'';
+        opts($('acEditForm').elements.status,C.status,null,'Atendida');
+      }
+      function filtered(ignoreMonth=false){
+        const y=$('acYear').value,m=$('acMonth').value,c=$('acChannel').value,t=$('acType').value,s=$('acState').value,o=$('acOwner').value;
+        return rows.filter(r=>(!y||r.date.slice(0,4)===y)&&(ignoreMonth||!m||r.date.slice(5,7)===m)&&(!c||r.channel===c)&&(!t||r.type===t)&&(!s||r.status===s)&&(!o||r.owner===o));
+      }
+      function counts(list,key,categories=null){
+        const map=new Map();if(categories)categories.forEach(v=>map.set(v,0));
+        for(const r of list){const v=clean(r[key])||'No precisa';map.set(v,(map.get(v)||0)+1);}
+        return [...map.entries()].map(([label,value])=>({label,value}));
+      }
+      function rank(list,key){
+        const map=new Map();for(const r of list){const label=clean(r[key]).replace(/\s+/g,' ');if(!label)continue;const k=norm(label);const e=map.get(k)||{label:label.charAt(0).toUpperCase()+label.slice(1),value:0};e.value++;map.set(k,e);}
+        return [...map.values()].sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label,'es'));
+      }
+      const chartDefs=list=>[
+        {title:'Atenciones por canal',data:counts(list,'channel',C.channel),type:'doughnut'},
+        {title:'Atenciones por tipo',data:counts(list,'type',C.type),type:'bar'},
+        {title:'Evolución mensual',data:M.map((label,i)=>({label:label.slice(0,3),value:filtered(true).filter(r=>+r.date.slice(5,7)===i+1).length})),type:'bar',note:'Año y demás filtros; todos los meses'},
+        {title:'Atenciones por estado',data:counts(list,'status',C.status),type:'doughnut'},
+        {title:'Atenciones por responsable',data:counts(list,'owner'),type:'bar'},
+        {title:'Atenciones según sexo',data:counts(list,'sex',C.sex),type:'doughnut'},
+        {title:'Atenciones según grupo de edad',data:counts(list,'ageGroup',C.ageGroup),type:'bar'},
+        {title:'Atenciones a personas con discapacidad',data:counts(list,'disability',C.disability),type:'doughnut'},
+        {title:'Atenciones por tipo de documento',data:counts(list,'docType',C.docType),type:'bar',note:'No determina nacionalidad ni condición migratoria'}
+      ];
+      function renderStats(){
+        const list=filtered(),total=list.length;
+        const cards=[['Total de atenciones',total,'fa-headset','#db2777'],['Atendidas',list.filter(r=>r.status==='Atendida').length,'fa-circle-check','#059669'],['Pendientes',list.filter(r=>r.status==='Pendiente').length,'fa-clock','#d97706'],['En seguimiento',list.filter(r=>r.status==='En seguimiento').length,'fa-list-check','#2563eb']];
+        $('acCards').innerHTML=cards.map((x,i)=>'<div class="bg-white rounded-xl border border-slate-200 card-shadow p-4"><div class="flex justify-between items-start gap-2"><span class="text-xs font-semibold uppercase text-slate-500">'+x[0]+'</span><span class="w-8 h-8 rounded-lg flex shrink-0 items-center justify-center" style="color:'+x[3]+';background:'+x[3]+'16"><i class="fa-solid '+x[2]+'"></i></span></div><div class="font-extrabold text-3xl mt-3" style="color:'+x[3]+'">'+fmt(x[1])+'</div><div class="text-xs text-slate-500 mt-1">'+(i?pct(x[1],total)+' del total':'Atenciones del periodo')+'</div></div>').join('');
+        charts.forEach(c=>c.destroy());charts=[];
+        const defs=chartDefs(list), available=typeof Chart!=='undefined';
+        $('acCharts').innerHTML=defs.map((d,i)=>'<div class="border rounded-xl border-slate-200 p-4 min-w-0"><h4 class="text-sm font-bold text-slate-800">'+esc(d.title)+'</h4>'+(d.note?'<p class="text-xs text-slate-500 mt-1">'+esc(d.note)+'</p>':'')+(d.data.some(x=>x.value>0)&&available?'<div class="relative mt-3" style="height:230px"><canvas id="acChart'+i+'"></canvas></div>':'<div class="bg-slate-50 mt-3 rounded-lg flex items-center justify-center text-xs text-slate-500" style="height:190px">'+(d.data.some(x=>x.value>0)?'Gráfico no disponible':'Sin atenciones en este periodo')+'</div>')+'<div class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-xs text-slate-600">'+d.data.map(x=>'<span>'+esc(x.label)+': <strong>'+fmt(x.value)+'</strong></span>').join('')+'</div></div>').join('');
+        defs.forEach((d,i)=>{const canvas=$('acChart'+i);if(!canvas)return;
+          const pie=d.type==='doughnut';
+          try{charts.push(new Chart(canvas.getContext('2d'),{type:d.type,data:{labels:d.data.map(x=>x.label),datasets:[{data:d.data.map(x=>x.value),backgroundColor:d.data.map((_,j)=>colors[j%colors.length]),borderRadius:pie?0:5,maxBarThickness:36}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24,right:6,left:6}},scales:pie?{}:{y:{beginAtZero:true,grace:'18%',ticks:{precision:0},grid:{color:'#e2e8f0'}},x:{grid:{display:false},ticks:{font:{size:10}}}},plugins:{legend:{display:pie,position:'bottom',labels:{boxWidth:10,font:{size:10}}},datalabels:{display:c=>c.dataset.data[c.dataIndex]>0,anchor:pie?'center':'end',align:pie?'center':'end',color:pie?'#fff':'#111827',font:{weight:'bold',size:11},formatter:v=>fmt(v)}}}}));}catch(e){canvas.parentElement.textContent='Gráfico no disponible.';}
+        });
+        $('acRankings').innerHTML=[['Motivos de consulta más frecuentes','reason'],['Unidades / entidades de destino','destination']].map(([title,key])=>{const data=rank(list,key);return '<div class="bg-white p-4 border border-slate-200 rounded-xl card-shadow"><h3 class="font-bold text-sm text-slate-800 mb-3">'+title+'</h3><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="bg-slate-100 text-slate-600"><th class="text-left p-2">Concepto</th><th class="p-2 text-right">Atenciones</th><th class="p-2 text-right">%</th></tr></thead><tbody>'+ (data.length?data.slice(0,15).map(r=>'<tr class="border-b border-slate-100"><td class="p-2 break-words">'+esc(r.label)+'</td><td class="p-2 text-right font-semibold">'+fmt(r.value)+'</td><td class="p-2 text-right">'+pct(r.value,total)+'</td></tr>').join(''):'<tr><td colspan="3" class="p-6 text-center text-slate-500">Sin datos</td></tr>')+'</tbody></table></div><p class="text-[11px] text-slate-500 mt-2">Hasta 15 conceptos; variantes de mayúsculas, tildes y espacios se agrupan.</p></div>'}).join('');
+        const seen=new Set();let duplicates=0;list.forEach(r=>{const k=[r.date,r.channel,r.type,norm(r.reason),norm(r.destination),r.owner].join('|');if(seen.has(k))duplicates++;seen.add(k);});
+        const checks=[['Registros sin motivo',list.filter(r=>!r.reason).length],['Sin orientación',list.filter(r=>!r.guidance).length],['Sin responsable',list.filter(r=>!r.owner).length],['Coincidencias a revisar',duplicates]];
+        $('acQuality').innerHTML=checks.map(([k,v])=>'<div class="bg-slate-50 rounded-lg p-3"><div class="text-xs text-slate-500">'+k+'</div><div class="text-xl font-bold '+(v?'text-amber-700':'text-slate-800')+'">'+v+'</div></div>').join('');
+      }
+      function renderTracking(){
+        const query=norm($('acSearch').value), list=filtered().filter(r=>!query||norm([r.id,r.date,r.channel,r.type,r.reason,r.destination,r.guidance,r.status,r.owner].join(' ')).includes(query)).sort((a,b)=>b.date.localeCompare(a.date)||+b.id-+a.id);
+        const max=Math.max(1,Math.ceil(list.length/15));page=Math.min(page,max);
+        $('acTrackingTable').innerHTML='<table class="w-full text-xs min-w-[900px]"><thead><tr class="bg-slate-100 text-slate-700">'+['N.º','Fecha','Canal / tipo','Motivo y destino','Orientación brindada','Estado','Responsable','Acción'].map(t=>'<th class="text-left p-3">'+t+'</th>').join('')+'</tr></thead><tbody>'+ (list.length?list.slice((page-1)*15,page*15).map(r=>'<tr class="border-b border-slate-100 align-top"><td class="p-3">'+esc(r.id)+'</td><td class="p-3 whitespace-nowrap">'+esc(r.date)+'</td><td class="p-3">'+esc(r.channel)+'<div class="text-slate-500 mt-1">'+esc(r.type)+'</div></td><td class="p-3 max-w-[240px] break-words">'+esc(r.reason)+'<div class="text-slate-500 mt-1">'+esc(r.destination||'—')+'</div></td><td class="p-3 max-w-[280px] whitespace-pre-wrap break-words">'+esc(r.guidance)+'</td><td class="p-3"><span class="inline-block rounded-full px-2 py-1 font-semibold '+(r.status==='Atendida'?'bg-emerald-50 text-emerald-700':r.status==='Pendiente'?'bg-amber-50 text-amber-800':'bg-blue-50 text-blue-700')+'">'+esc(r.status)+'</span></td><td class="p-3">'+esc(r.owner)+'</td><td class="p-3">'+(!real||r.canEdit?'<button type="button" data-ac-edit="'+esc(r.id)+'" class="text-pink-700 font-semibold hover:underline">Actualizar</button>':'—')+'</td></tr>').join(''):'<tr><td colspan="8" class="p-8 text-center text-slate-500">No hay atenciones que coincidan con los filtros.</td></tr>')+'</tbody></table>';
+        $('acPagination').innerHTML='<span class="text-slate-500">'+list.length+' registros · Página '+page+' de '+max+'</span><button type="button" data-ac-page="-1" '+(page===1?'disabled':'')+' class="border rounded px-2 py-1 disabled:opacity-40">Anterior</button><button type="button" data-ac-page="1" '+(page===max?'disabled':'')+' class="border rounded px-2 py-1 disabled:opacity-40">Siguiente</button>';
+      }
+      function render(){if(real&&!ready)return;if(view==='stats')renderStats();if(view==='tracking')renderTracking();}
+      function show(v){if(real&&!ready)return;view=v;page=1;for(const [id,name] of [['acStats','stats'],['acFormPane','form'],['acTracking','tracking']])$(id).classList.toggle('hidden',name!==v);$('acFilters').classList.toggle('hidden',v==='form');document.querySelectorAll('[data-ac-view]').forEach(b=>{const a=b.dataset.acView===v;b.setAttribute('aria-selected',a);b.className='px-4 py-2.5 rounded-lg text-sm font-semibold '+(a?'bg-pink-600 text-white':'text-slate-600 hover:bg-slate-100');});render();}
+      async function refresh(reset=false){
+        if(!real){status('Modo de prueba: '+rows.length+' registros ficticios en esta sesión.');updateFilters(reset);render();return;}
+        if(!token){gate();return;}const epoch=sessionEpoch;
+        $('acRefresh').disabled=true;
+        try{const result=await rpc('acGetData');if(epoch!==sessionEpoch)return;if(!result||!result.user||!Array.isArray(result.records))throw new Error('Respuesta no válida');rows=result.records;user=result.user;ready=true;$('acDemoBanner').classList.add('hidden');$('acMode').textContent='Acceso privado';$('acMode').className='bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-full font-semibold';status('Conexión segura · '+user.label+' · '+rows.length+' atenciones registradas');updateFilters(reset);formSetup(false);gate();}
+        catch(e){if(epoch!==sessionEpoch)return;clearSession('No se pudo acceder a la base privada. '+e.message);}
+        finally{$('acRefresh').disabled=real&&!ready;}
+      }
+      function demoSeed(){if(real)return;const p=dateParts(),month=+p.month;rows=[];const reasons=['Seguimiento de expediente','Información sobre servicios','Orientación sobre programas sociales','Consulta de requisitos'],dest=['Mesa de Partes','Dirección de Adopciones','Atención a la Ciudadanía','Entidad externa'];for(let i=0;i<36;i++){const m=i<24?month:Math.max(1,month-1-(i%3)),day=String(Math.min(+p.day,1+i%Math.min(20,+p.day))).padStart(2,'0');rows.push({id:i+1,date:p.year+'-'+String(m).padStart(2,'0')+'-'+day,channel:C.channel[i%3],type:C.type[i%2],status:C.status[i%5===0?2:i%4===0?1:0],sex:C.sex[i%3],disability:C.disability[i%3],ageGroup:C.ageGroup[i%6],docType:C.docType[i%4],reason:reasons[i%4],destination:dest[i%4],guidance:'Ejemplo ficticio: se brindó información sobre el servicio.',owner:demoOwners[i%3],canEdit:true});}refresh(true);}
+      function safeDemo(p){return {id:Math.max(0,...rows.map(r=>+r.id))+1,date:p.date,channel:p.channel,type:p.type,status:p.status,docType:p.docType,sex:p.sex,disability:p.disability,ageGroup:ageGroup(p.age),reason:p.reason,destination:p.destination,guidance:p.guidance,owner:p.owner,canEdit:true};}
+      async function save(e){
+        e.preventDefault();if(busy||!ready)return;const f=$('acForm');if(!f.reportValidity())return;const data=Object.fromEntries(new FormData(f));for(const key of Object.keys(data))data[key]=clean(data[key]);
+        if(!data.reason||!data.guidance){$('acFormStatus').textContent='Completa motivo y orientación.';return;}
+        if(data.date>today()){$('acFormStatus').textContent='La fecha de atención no puede ser futura.';return;}
+        if(real&&data.docType==='DNI'&&data.doc&&!/^\d{8}$/.test(data.doc)){$('acFormStatus').textContent='El DNI debe contener 8 dígitos.';return;}
+        if(!real&&[data.reason,data.destination,data.guidance].some(t=>/@|\b\d{7,}\b/.test(t||''))){$('acFormStatus').textContent='Utiliza exclusivamente texto ficticio sin identificadores.';return;}
+        busy=true;$('acSave').disabled=true;
+        try{if(real){requestId=requestId||(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));data.requestId=requestId;await rpc('acSaveRecord',data);await refresh();}else{const record=safeDemo(data);if(rows.some(r=>[r.date,r.channel,r.type,norm(r.reason),norm(r.destination),r.owner].join('|')===[record.date,record.channel,record.type,norm(record.reason),norm(record.destination),record.owner].join('|')))throw new Error('Existe una atención similar; evita duplicarla.');rows.push(record);updateFilters();status('Modo de prueba: '+rows.length+' registros ficticios.');}
+          formSetup();$('acFormStatus').textContent=real?'Atención guardada en la matriz privada.':'Atención ficticia guardada en esta sesión.';
+        }catch(e){$('acFormStatus').textContent=e.message||'No se pudo guardar.';}finally{busy=false;$('acSave').disabled=!ready;}
+      }
+      async function update(e){e.preventDefault();if(!ready||busy)return;const f=$('acEditForm'),data=Object.fromEntries(new FormData(f));if(!clean(data.guidance))return;const button=f.querySelector('[type=submit]');busy=true;button.disabled=true;try{if(real){await rpc('acUpdateRecord',editId,data);await refresh();}else{const r=rows.find(x=>String(x.id)===String(editId));if(r){r.status=data.status;r.guidance=clean(data.guidance);}}$('acEditDialog').close();renderTracking();}catch(err){$('acEditStatus').textContent=err.message;}finally{busy=false;button.disabled=false;}}
+      function exportRecords(){
+        if(real&&!ready)return;if(typeof XLSX==='undefined'){status('La herramienta de exportación no está disponible.',true);return;}
+        const query=norm($('acSearch').value),list=filtered().filter(r=>!query||norm([r.id,r.date,r.channel,r.type,r.reason,r.destination,r.guidance,r.status,r.owner].join(' ')).includes(query));
+        const data=[['N.º de registro','Fecha','Canal','Tipo de atención','Estado','Responsable','Tipo de documento','Grupo de edad','Sexo','Discapacidad'],...list.map(r=>[r.id,r.date,r.channel,r.type,r.status,r.owner,r.docType,r.ageGroup,r.sex,r.disability])];
+        const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=[{wch:15},{wch:14},{wch:22},{wch:32},{wch:18},{wch:25},{wch:22},{wch:14},{wch:15},{wch:17}];
+        const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Registros filtrados');XLSX.writeFile(wb,'Registros_Atencion_'+today()+(real?'':'_DEMO')+'.xlsx');
+      }
+      function exportStats(){
+        if(real&&!ready)return;
+        if(typeof XLSX==='undefined'){status('La herramienta de exportación no está disponible.',true);return;}
+        const list=filtered(),wb=XLSX.utils.book_new(),summary=[['Indicador','Cantidad'],['Total de atenciones',list.length],...C.status.map(s=>[s,list.filter(r=>r.status===s).length]),['Año',$('acYear').value||'Todos'],['Mes',$('acMonth').value?M[+$('acMonth').value-1]:'Todos'],['Fuente',real?'Matriz privada (estadísticas)':'DEMOSTRACIÓN FICTICIA']];
+        XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Resumen');
+        chartDefs(list).forEach((d,i)=>{const ws=XLSX.utils.aoa_to_sheet([['Concepto','Atenciones'],...d.data.map(x=>[x.label,x.value])]);XLSX.utils.book_append_sheet(wb,ws,('Indicador '+(i+1)));});
+        [['Motivos','reason'],['Destinos','destination']].forEach(([n,k])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Concepto','Atenciones'],...rank(list,k).map(x=>[x.label,x.value])]),n));
+        XLSX.writeFile(wb,'Atencion_Ciudadania_'+today()+(real?'':'_DEMO')+'.xlsx');
+      }
+      function init(){
+        if(initialized){render();return;}initialized=true;updateFilters(true);formSetup();
+        if(real){$('acDemoBanner').classList.add('hidden');$('acMode').textContent='Acceso requerido';gate();}
+        $('acLogin').addEventListener('submit',login);$('acLogout').addEventListener('click',logout);$('acExportRecords').addEventListener('click',exportRecords);
+        document.querySelectorAll('[data-ac-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.acView)));
+        ['acYear','acMonth','acChannel','acType','acState','acOwner'].forEach(id=>$(id).addEventListener('change',()=>{page=1;render();}));
+        $('acRefresh').addEventListener('click',()=>refresh());$('acSeed').addEventListener('click',demoSeed);$('acExport').addEventListener('click',exportStats);$('acForm').addEventListener('submit',save);$('acClear').addEventListener('click',()=>{formSetup();$('acFormStatus').textContent='';});$('acForm').elements.status.addEventListener('change',e=>$('acStateHint').textContent=hints[e.target.value]);
+        $('acSearch').addEventListener('input',()=>{page=1;renderTracking();});$('acPagination').addEventListener('click',e=>{const b=e.target.closest('[data-ac-page]');if(b){page+=+b.dataset.acPage;renderTracking();}});$('acTrackingTable').addEventListener('click',e=>{const b=e.target.closest('[data-ac-edit]');if(!b)return;const r=rows.find(x=>String(x.id)===b.dataset.acEdit);if(!r||real&&!r.canEdit)return;editId=r.id;$('acEditLabel').textContent='Atención '+r.id+' · '+r.date;$('acEditForm').elements.status.value=r.status;$('acEditForm').elements.guidance.value=r.guidance;$('acEditStatus').textContent='';$('acEditDialog').showModal();});$('acCancelEdit').addEventListener('click',()=>$('acEditDialog').close());$('acEditForm').addEventListener('submit',update);
+        if(!real)refresh(true);
+      }
+      $('tab-atencion').addEventListener('click',()=>requestAnimationFrame(init));
+    })();
+  </script>
 
     <!-- 5. SECCIÓN MENSAJERÍA -->
     <section id="sec-mensajeria" class="hidden space-y-6">
