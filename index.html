@@ -555,7 +555,7 @@
       </div>
       <div id="acAdminPane" class="hidden space-y-5">
         <div class="bg-white border border-slate-200 rounded-xl card-shadow p-5">
-          <div class="flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3"><span class="bg-pink-50 text-pink-600 rounded-xl w-11 h-11 flex items-center justify-center"><i class="fa-solid fa-shield-halved text-xl"></i></span><div><h3 class="font-bold text-lg text-slate-900">Gestión y supervisión</h3><p class="text-xs text-slate-500">Administración de Atención a la Ciudadanía</p></div></div><button id="acAdminExport" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded px-3 py-2 text-xs font-semibold"><i class="fa-solid fa-file-excel mr-1"></i> Reporte de gestión</button></div>
+          <div class="flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3"><span class="bg-pink-50 text-pink-600 rounded-xl w-11 h-11 flex items-center justify-center"><i class="fa-solid fa-shield-halved text-xl"></i></span><div><h3 class="font-bold text-lg text-slate-900">Gestión y supervisión</h3><p class="text-xs text-slate-500">Administración de Atención a la Ciudadanía</p></div></div><div class="flex flex-wrap items-center gap-2"><a id="acAdminMatrix" class="hidden inline-flex items-center gap-1.5 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded px-3 py-2 text-xs font-semibold" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><i class="fa-solid fa-table"></i> Matriz fuente <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a><button id="acAdminExport" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded px-3 py-2 text-xs font-semibold"><i class="fa-solid fa-file-excel mr-1"></i> Reporte de gestión</button></div></div>
           <p id="acAdminStatus" class="text-sm text-slate-600 mt-3" role="status" aria-live="polite"></p>
           <div id="acAdminCards" class="grid grid-cols-2 xl:grid-cols-4 gap-3 mt-4"></div>
         </div>
@@ -859,8 +859,13 @@
         [['Motivos','reason'],['Destinos','destination']].forEach(([n,k])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Concepto','Atenciones'],...rank(list,k).map(x=>[x.label,x.value])]),n));
         XLSX.writeFile(wb,'Atencion_Ciudadania_'+today()+(real?'':'_DEMO')+'.xlsx');
       }
+      function renderAdminMatrix(){
+        const link=$('acAdminMatrix'),url=isAdmin()?adminInfo?.matrixUrl:'';
+        if(typeof url==='string'&&/^https:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]+\/edit#gid=\d+$/.test(url)){link.href=url;link.classList.remove('hidden');}
+        else{link.removeAttribute('href');link.classList.add('hidden');}
+      }
       function clearAdmin(){
-        adminInfo=null;adminLoading=false;adminPage=1;adminTask=null;adminEdit=null;
+        adminInfo=null;renderAdminMatrix();adminLoading=false;adminPage=1;adminTask=null;adminEdit=null;
         for(const id of ['acAdminCards','acAdminPerformance','acAdminUsers','acAdminRecords','acAdminPages','acAdminAudit'])$(id).replaceChildren();
         $('acAdminStatus').textContent='';$('acAdminAuditNote').textContent='';$('acAdminKey').value='';$('acAdminKeyLabel').textContent='';$('acAdminEditFields').replaceChildren();
         $('acAdminUserForm').reset();$('acAdminConfirmForm').reset();$('acAdminEditForm').reset();$('acAdminSearch').value='';
@@ -884,6 +889,7 @@
         return [...map.values()].sort((a,b)=>b.total-a.total||a.label.localeCompare(b.label,'es'));
       }
       function renderAdmin(){
+        renderAdminMatrix();
         if(!isAdmin())return;
         const list=filtered(),total=list.length,closed=list.filter(r=>r.status==='Atendida').length,pending=list.filter(r=>r.status==='Pendiente'||r.status==='En seguimiento').length;
         const cards=[['Usuarios de registro activos',adminInfo?adminInfo.accounts.filter(a=>a.role==='registro'&&a.active).length:'—','fa-users','#2563eb'],['Atenciones del periodo',total,'fa-headset','#db2777'],['Pendientes / en seguimiento',pending,'fa-clock','#d97706'],['Atenciones culminadas',pct(closed,total),'fa-circle-check','#059669']];
@@ -943,7 +949,7 @@
           else if(kind==='edit'){if(!adminEdit)return;result=await rpc('adminEdit',adminEdit.id,{...data,revision:adminEdit.revision});}
           else{if(!adminTask)return;const {act,id}=adminTask;result=['annul','restore'].includes(act)?await rpc('adminAnnul',id,{action:act,reason:data.reason}):await rpc('adminUser',{action:act,username:id});}
           if(epoch!==sessionEpoch||!isAdmin())return;
-          form.closest('dialog').close();form.reset();adminTask=null;adminEdit=null;$('acAdminEditFields').replaceChildren();adminInfo=null;publicSummary=null;
+          form.closest('dialog').close();form.reset();adminTask=null;adminEdit=null;$('acAdminEditFields').replaceChildren();adminInfo=null;renderAdminMatrix();publicSummary=null;
           await refresh();if(epoch!==sessionEpoch||!isAdmin())return;adminStatus('Operación completada.');showKey(result);
         }catch(e){if(epoch===sessionEpoch&&isAdmin())msg.textContent=e.message;}
         finally{adminActionBusy=false;button.disabled=false;}
