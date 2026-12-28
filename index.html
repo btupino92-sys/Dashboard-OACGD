@@ -509,7 +509,7 @@
         <label class="text-xs font-semibold text-slate-600">Usuario responsable<select id="acOwner" class="mt-1 w-full rounded border border-slate-300 bg-white p-2"></select></label>
       </div>
       <div id="acStats" class="space-y-5">
-        <div id="acPublicInfo" class="hidden bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-600"><i class="fa-solid fa-chart-simple text-pink-600 mr-1"></i> Estadísticas generales de las atenciones brindadas. Para registrar, dar seguimiento o consultar indicadores de detalle, ingresa con tu cuenta.</div>
+        <div id="acPublicInfo" class="hidden bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-600"><i class="fa-solid fa-chart-simple text-pink-600 mr-1"></i> Estadísticas consolidadas de las atenciones brindadas. El registro y seguimiento requieren iniciar sesión.</div>
         <div id="acCards" class="grid grid-cols-2 xl:grid-cols-4 gap-4"></div>
         <div class="bg-white border border-slate-200 rounded-xl p-4 card-shadow">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-4"><h3 class="font-bold text-slate-800"><i class="fa-solid fa-chart-column text-pink-600 mr-2"></i>Indicadores de atención</h3><button id="acExport" type="button" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded font-semibold"><i class="fa-solid fa-file-excel mr-1"></i> Exportar estadísticas</button></div>
@@ -561,6 +561,8 @@
       const AC_API_URL='https://script.google.com/macros/s/AKfycbxfnjz5V7mFY-UKekaShea9h0PUjpm2pPbPfEZRvmb0-6djE0YJc6jIrWTPrfKp5hAD6w/exec';
       const M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
       const C={channel:['Presencial','Teléfono','Correo electrónico'],type:['Consulta de expedientes','Orientación a la ciudadanía'],status:['Atendida','Pendiente','En seguimiento'],docType:['DNI','Carné de Extranjería','Otro documento','No precisa'],sex:['Femenino','Masculino','No precisa'],disability:['Sí','No','No precisa'],ageGroup:['0–17','18–29','30–44','45–59','60 a más','No precisa']};
+      const P={owner:['Administrador','Servidor 1','Servidor 2','Servidor 3','Otros responsables','Sin responsable'],reason:['Consulta o seguimiento de expedientes','Requisitos y trámites','Servicios y programas sociales','Solicitudes de información y documentos','Quejas, reclamos y denuncias','Otros motivos'],destination:['Mesa de Partes','Atención a la Ciudadanía / OACGD','Dirección de Adopciones','Warmi Ñan','INABIF','CONADIS','Otras unidades o entidades','Sin destino registrado'],quality:['Registros sin motivo','Sin orientación','Sin responsable','Coincidencias a revisar']};
+      const PRIVATE_DIM=['sex','ageGroup','disability','docType'];
       const colors=['#db2777','#2563eb','#0d9488','#d97706','#7c3aed','#64748b'];
       const $=id=>document.getElementById(id), clean=x=>String(x??'').trim(), norm=x=>clean(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' '), esc=x=>clean(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const fmt=x=>new Intl.NumberFormat('es-PE').format(x), pct=(x,t)=>t?(x*100/t).toFixed(1)+'%':'—';
@@ -667,7 +669,7 @@
       function drawCharts(defs){
         charts.forEach(c=>c.destroy());charts=[];
         const available=typeof Chart!=='undefined';
-        $('acCharts').innerHTML=defs.map((d,i)=>'<div class="border rounded-xl border-slate-200 p-4 min-w-0"><h4 class="text-sm font-bold text-slate-800">'+esc(d.title)+'</h4>'+(d.note?'<p class="text-xs text-slate-500 mt-1">'+esc(d.note)+'</p>':'')+(d.data.some(x=>x.value>0)&&available?'<div class="relative mt-3" style="height:230px"><canvas id="acChart'+i+'"></canvas></div>':'<div class="bg-slate-50 mt-3 rounded-lg flex items-center justify-center text-xs text-slate-500" style="height:190px">'+(d.data.some(x=>x.value>0)?'Gráfico no disponible':'Sin atenciones en este periodo')+'</div>')+'<div class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-xs text-slate-600">'+d.data.map(x=>'<span>'+esc(x.label)+': <strong>'+fmt(x.value)+'</strong></span>').join('')+'</div></div>').join('');
+        $('acCharts').innerHTML=defs.map((d,i)=>'<div class="border rounded-xl border-slate-200 p-4 min-w-0"><h4 class="text-sm font-bold text-slate-800">'+esc(d.title)+'</h4>'+(d.note?'<p class="text-xs text-slate-500 mt-1">'+esc(d.note)+'</p>':'')+(d.data.some(x=>x.value>0)&&available?'<div class="relative mt-3" style="height:230px"><canvas id="acChart'+i+'"></canvas></div>':'<div class="bg-slate-50 mt-3 rounded-lg flex items-center justify-center text-xs text-slate-500" style="height:190px">'+(d.reserved?'Información reservada por baja frecuencia':d.data.some(x=>x.value>0)?'Gráfico no disponible':'Sin atenciones en este periodo')+'</div>')+'<div class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-xs text-slate-600">'+d.data.map(x=>'<span>'+esc(x.label)+': <strong>'+fmt(x.value)+'</strong></span>').join('')+'</div></div>').join('');
         defs.forEach((d,i)=>{const canvas=$('acChart'+i);if(!canvas)return;
           const pie=d.type==='doughnut';
           try{charts.push(new Chart(canvas.getContext('2d'),{type:d.type,data:{labels:d.data.map(x=>x.label),datasets:[{data:d.data.map(x=>x.value),backgroundColor:d.data.map((_,j)=>colors[j%colors.length]),borderRadius:pie?0:5,maxBarThickness:36}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24,right:6,left:6}},scales:pie?{}:{y:{beginAtZero:true,grace:'18%',ticks:{precision:0},grid:{color:'#e2e8f0'}},x:{grid:{display:false},ticks:{font:{size:10}}}},plugins:{legend:{display:pie,position:'bottom',labels:{boxWidth:10,font:{size:10}}},datalabels:{display:c=>c.dataset.data[c.dataIndex]>0,anchor:pie?'center':'end',align:pie?'center':'end',color:pie?'#fff':'#111827',font:{weight:'bold',size:11},formatter:v=>fmt(v)}}}}));}catch(e){canvas.parentElement.textContent='Gráfico no disponible.';}
@@ -679,14 +681,25 @@
         const source=publicSummary.months.filter(r=>!y||r.period.slice(0,4)===y);
         const selected=source.filter(r=>!m||r.period.slice(5,7)===m);
         const total=selected.reduce((sum,r)=>sum+r.total,0);
-        const by=(key,labels)=>labels.map((label,i)=>({label,value:selected.reduce((sum,r)=>sum+r[key][i],0)}));
+        const by=(key,labels)=>selected.some(r=>r[key]===null)?null:labels.map((label,i)=>({label,value:selected.reduce((sum,r)=>sum+r[key][i],0)}));
         const states=by('status',C.status);
-        return {total,states,defs:[
-          {title:'Atenciones por canal',data:by('channel',C.channel),type:'doughnut'},
-          {title:'Atenciones por tipo',data:by('type',C.type),type:'bar'},
+        const def=(title,key,type,note='')=>{const data=by(key,C[key]||P[key]);return {title,type,data:data||[],reserved:data===null,note:data===null?'Distribución protegida por baja frecuencia, disponible con acceso autorizado.':note};};
+        const listRank=(k)=>by(k,P[k]).filter(r=>r.value>0).sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label,'es'));
+        return {total,states,rankings:[{title:'Motivos de consulta más frecuentes',data:listRank('reason'),note:'Motivos agrupados en categorías generales.'},{title:'Unidades / entidades de destino',data:listRank('destination'),note:'Destinos agrupados en categorías generales.'}],quality:by('quality',P.quality),defs:[
+          def('Atenciones por canal','channel','doughnut'),
+          def('Atenciones por tipo','type','bar'),
           {title:'Evolución mensual',data:M.map((label,i)=>({label:label.slice(0,3),value:source.filter(r=>+r.period.slice(5,7)===i+1).reduce((sum,r)=>sum+r.total,0)})),type:'bar',note:'Todos los meses del año seleccionado'},
-          {title:'Atenciones por estado',data:states,type:'doughnut'}
+          def('Atenciones por estado','status','doughnut'),
+          def('Atenciones por responsable','owner','bar','Distribución por responsable codificado.'),
+          def('Atenciones según sexo','sex','doughnut'),
+          def('Atenciones según grupo de edad','ageGroup','bar'),
+          def('Atenciones a personas con discapacidad','disability','doughnut'),
+          def('Atenciones por tipo de documento','docType','bar','No determina nacionalidad ni condición migratoria')
         ]};
+      }
+      function drawPublicRankings(d){
+        $('acRankings').innerHTML=d.rankings.map(r=>'<div class="bg-white p-4 border border-slate-200 rounded-xl card-shadow"><h3 class="font-bold text-sm text-slate-800 mb-3">'+esc(r.title)+'</h3><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="bg-slate-100 text-slate-600"><th class="text-left p-2">Concepto</th><th class="p-2 text-right">Atenciones</th><th class="p-2 text-right">%</th></tr></thead><tbody>'+(r.data.length?r.data.slice(0,15).map(x=>'<tr class="border-b border-slate-100"><td class="p-2">'+esc(x.label)+'</td><td class="p-2 text-right font-semibold">'+fmt(x.value)+'</td><td class="p-2 text-right">'+pct(x.value,d.total)+'</td></tr>').join(''):'<tr><td colspan="3" class="p-6 text-center text-slate-500">Sin datos</td></tr>')+'</tbody></table></div><p class="text-[11px] text-slate-500 mt-2">'+esc(r.note)+'</p></div>').join('');
+        $('acQuality').innerHTML=d.quality.map(x=>'<div class="bg-slate-50 rounded-lg p-3"><div class="text-xs text-slate-500">'+esc(x.label)+'</div><div class="text-xl font-bold '+(x.value?'text-amber-700':'text-slate-800')+'">'+fmt(x.value)+'</div></div>').join('');
       }
       function renderPublic(){
         const d=publicData();
@@ -699,7 +712,7 @@
           return;
         }
         const cards=[['Total de atenciones',d.total,'fa-headset','#db2777'],['Atendidas',d.states[0].value,'fa-circle-check','#059669'],['Pendientes',d.states[1].value,'fa-clock','#d97706'],['En seguimiento',d.states[2].value,'fa-list-check','#2563eb']];
-        drawCards(cards,d.total);drawCharts(d.defs);
+        drawCards(cards,d.total);drawCharts(d.defs);drawPublicRankings(d);
       }
       async function refreshPublic(reset=false){
         if(publicBusy)return;
@@ -709,7 +722,8 @@
           const result=await rpc('acPublicStats');
           if(epoch!==publicEpoch)return;
           const count=n=>Number.isSafeInteger(n)&&n>=0;
-          if(!result||!Array.isArray(result.months)||!result.months.every(r=>/^\d{4}-(0[1-9]|1[0-2])$/.test(r.period)&&count(r.total)&&['channel','type','status'].every(k=>Array.isArray(r[k])&&r[k].length===C[k].length&&r[k].every(count)&&r[k].reduce((a,b)=>a+b,0)<=r.total)))throw new Error('Respuesta estadística no válida.');
+          const valid=(r,k)=>{const v=r[k],labels=C[k]||P[k];if(v===null)return PRIVATE_DIM.includes(k);return Array.isArray(v)&&v.length===labels.length&&v.every(count)&&(k==='quality'?v.every(n=>n<=r.total):v.reduce((a,b)=>a+b,0)<=r.total);};
+          if(!result||result.schema!==2||!Array.isArray(result.months)||!result.months.every(r=>/^\d{4}-(0[1-9]|1[0-2])$/.test(r.period)&&count(r.total)&&['channel','type','status','owner','sex','ageGroup','disability','docType','reason','destination','quality'].every(k=>valid(r,k))))throw new Error('Actualiza la implementación de Apps Script a la versión de indicadores completos.');
           publicSummary=result;
           if(isPublic()){updateFilters(reset);if(view==='stats')status('Estadísticas generales actualizadas · '+fmt(result.months.reduce((n,r)=>n+r.total,0))+' atenciones registradas.');}
         }catch(e){
@@ -745,7 +759,7 @@
         $('acFilters').className='bg-white p-4 rounded-xl border border-slate-200 card-shadow grid grid-cols-2 '+(locked?'':'md:grid-cols-3 xl:grid-cols-6 ') +(v==='form'||loginNeeded?'hidden':'');
         for(const id of ['acChannel','acType','acState','acOwner'])$(id).closest('label').classList.toggle('hidden',locked);
         $('acPublicInfo').classList.toggle('hidden',!publicStats);
-        $('acRankings').classList.toggle('hidden',locked);$('acQualityPanel').classList.toggle('hidden',locked);
+        $('acRankings').classList.remove('hidden');$('acQualityPanel').classList.remove('hidden');
         document.querySelectorAll('[data-ac-view]').forEach(b=>{const a=b.dataset.acView===v;b.setAttribute('aria-selected',a);b.className='px-4 py-2.5 rounded-lg text-sm font-semibold '+(a?'bg-pink-600 text-white':'text-slate-600 hover:bg-slate-100');});
         if(publicStats&&!publicBusy){if(publicError)status(publicError,true);else if(publicSummary)status('Estadísticas generales actualizadas.');else refreshPublic();}
         render();
@@ -785,7 +799,9 @@
           if(typeof XLSX==='undefined'){status('La herramienta de exportación no está disponible.',true);return;}
           const wb=XLSX.utils.book_new(),summary=[['Indicador','Cantidad'],['Total de atenciones',d.total],...d.states.map(x=>[x.label,x.value]),['Año',$('acYear').value||'Todos'],['Mes',$('acMonth').value?M[+$('acMonth').value-1]:'Todos']];
           XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Resumen');
-          d.defs.forEach((x,i)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Concepto','Atenciones'],...x.data.map(v=>[v.label,v.value])]),'Indicador '+(i+1)));
+          d.defs.forEach((x,i)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Concepto','Atenciones'],...(x.reserved?[['Distribución reservada','—']]:x.data.map(v=>[v.label,v.value]))]),'Indicador '+(i+1)));
+          d.rankings.forEach((r,i)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Concepto','Atenciones'],...r.data.map(v=>[v.label,v.value])]),i?'Destinos':'Motivos'));
+          XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Control de calidad','Cantidad'],...d.quality.map(v=>[v.label,v.value])]),'Control de calidad');
           XLSX.writeFile(wb,'Estadisticas_Atencion_'+today()+'.xlsx');return;
         }
         if(typeof XLSX==='undefined'){status('La herramienta de exportación no está disponible.',true);return;}
