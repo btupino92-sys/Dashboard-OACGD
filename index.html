@@ -483,6 +483,7 @@
           <button type="button" data-ac-view="stats" class="px-4 py-2.5 rounded-lg text-sm font-semibold bg-pink-600 text-white" aria-selected="true"><i class="fa-solid fa-chart-column mr-2"></i>Indicadores y estadísticas</button>
           <button type="button" data-ac-view="form" class="px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100" aria-selected="false"><i class="fa-solid fa-clipboard-list mr-2"></i>Registrar atención</button>
           <button type="button" data-ac-view="tracking" class="px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100" aria-selected="false"><i class="fa-solid fa-list-check mr-2"></i>Seguimiento</button>
+          <button id="acAdminTab" type="button" data-ac-view="admin" class="hidden px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100" aria-selected="false"><i class="fa-solid fa-shield-halved mr-2"></i>Administración</button>
         </nav>
       </div>
       <div id="acLoginPane" class="hidden bg-white rounded-xl border border-slate-200 card-shadow p-6">
@@ -552,6 +553,49 @@
         <div id="acPagination" class="flex flex-wrap gap-2 items-center justify-end text-xs mt-4"></div>
         <dialog id="acEditDialog" class="w-full max-w-xl p-5 rounded-xl shadow-lg border border-slate-200"><form id="acEditForm" class="space-y-3"><h3 class="font-bold text-slate-800">Actualizar seguimiento</h3><p id="acEditLabel" class="text-xs text-slate-500"></p><label class="text-xs font-semibold block">Estado<select name="status" required class="w-full border rounded p-2 mt-1"></select></label><label class="text-xs font-semibold block">Orientación brindada<textarea name="guidance" required maxlength="1000" rows="4" class="w-full border rounded p-2 mt-1"></textarea></label><p id="acEditStatus" class="text-xs" role="status"></p><div class="flex justify-end gap-2"><button id="acCancelEdit" type="button" class="border rounded px-3 py-2 text-sm">Cancelar</button><button type="submit" class="bg-pink-600 text-white rounded px-3 py-2 text-sm">Guardar cambios</button></div></form></dialog>
       </div>
+      <div id="acAdminPane" class="hidden space-y-5">
+        <div class="bg-white border border-slate-200 rounded-xl card-shadow p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3"><span class="bg-pink-50 text-pink-600 rounded-xl w-11 h-11 flex items-center justify-center"><i class="fa-solid fa-shield-halved text-xl"></i></span><div><h3 class="font-bold text-lg text-slate-900">Gestión y supervisión</h3><p class="text-xs text-slate-500">Administración de Atención a la Ciudadanía</p></div></div><button id="acAdminExport" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded px-3 py-2 text-xs font-semibold"><i class="fa-solid fa-file-excel mr-1"></i> Reporte de gestión</button></div>
+          <p id="acAdminStatus" class="text-sm text-slate-600 mt-3" role="status" aria-live="polite"></p>
+          <div id="acAdminCards" class="grid grid-cols-2 xl:grid-cols-4 gap-3 mt-4"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl card-shadow p-4">
+          <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-chart-simple text-pink-600 mr-2"></i>Atenciones por servidor</h3>
+          <div id="acAdminPerformance" class="overflow-x-auto"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl card-shadow p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold text-slate-800"><i class="fa-solid fa-users-gear text-pink-600 mr-2"></i>Gestión de usuarios</h3><button id="acAdminNew" type="button" class="bg-pink-600 hover:bg-pink-700 text-white rounded px-3 py-2 text-xs font-semibold"><i class="fa-solid fa-user-plus mr-1"></i> Nuevo usuario</button></div>
+          <div id="acAdminUsers" class="overflow-x-auto"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl card-shadow p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold text-slate-800"><i class="fa-solid fa-list-check text-pink-600 mr-2"></i>Control de registros</h3><div class="flex flex-wrap gap-2"><select id="acAdminRecordMode" class="border rounded px-2 py-1.5 text-xs"><option value="active">Registros activos</option><option value="annulled">Registros anulados</option></select><input id="acAdminSearch" type="search" placeholder="Buscar N.º, responsable o canal" class="border rounded px-3 py-1.5 text-xs"></div></div>
+          <div id="acAdminRecords" class="overflow-x-auto"></div><div id="acAdminPages" class="flex flex-wrap gap-2 items-center justify-end text-xs mt-3"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl card-shadow p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold text-slate-800"><i class="fa-solid fa-clock-rotate-left text-pink-600 mr-2"></i>Historial de actividades</h3><button id="acAuditExport" type="button" class="border border-slate-300 rounded px-3 py-1.5 text-xs font-semibold"><i class="fa-solid fa-file-excel mr-1"></i> Exportar historial</button></div>
+          <p id="acAdminAuditNote" class="text-xs text-slate-500 mb-3"></p><div id="acAdminAudit" class="overflow-auto max-h-96"></div>
+        </div>
+      </div>
+      <dialog id="acAdminUserDialog" class="w-full max-w-lg p-5 rounded-xl shadow-xl border border-slate-200">
+        <form id="acAdminUserForm" class="space-y-3"><h3 class="font-bold text-slate-900">Crear usuario de registro</h3>
+          <label class="block text-xs font-semibold">Usuario<input name="username" required minlength="3" maxlength="40" pattern="[a-z0-9][a-z0-9._-]{2,39}" autocomplete="off" class="w-full border rounded p-2 mt-1"></label>
+          <label class="block text-xs font-semibold">Nombres y apellidos<input name="label" required maxlength="120" class="w-full border rounded p-2 mt-1"></label>
+          <p class="text-xs text-slate-500">Se generará una contraseña aleatoria, que se mostrará una sola vez.</p>
+          <p id="acAdminUserMsg" role="status" class="text-xs text-rose-700"></p><div class="flex justify-end gap-2"><button type="button" data-ac-close="acAdminUserDialog" class="border rounded px-3 py-2 text-xs">Cancelar</button><button type="submit" class="bg-pink-600 text-white rounded px-3 py-2 text-xs font-semibold">Crear usuario</button></div>
+        </form>
+      </dialog>
+      <dialog id="acAdminKeyDialog" class="w-full max-w-md p-5 rounded-xl shadow-xl border border-slate-200">
+        <h3 class="font-bold text-slate-900">Nueva contraseña de acceso</h3><p id="acAdminKeyLabel" class="text-xs text-slate-600 mt-1"></p><input id="acAdminKey" readonly type="text" class="w-full border rounded p-3 mt-4 font-mono text-sm" autocomplete="off"><p class="text-xs text-slate-500 mt-2">Entrega la clave únicamente al usuario correspondiente. No volverá a mostrarse.</p><div class="flex justify-end gap-2 mt-4"><button type="button" id="acAdminCopy" class="border rounded px-3 py-2 text-xs font-semibold">Copiar</button><button type="button" data-ac-close="acAdminKeyDialog" class="bg-pink-600 text-white rounded px-3 py-2 text-xs font-semibold">Cerrar</button></div>
+      </dialog>
+      <dialog id="acAdminConfirmDialog" class="w-full max-w-lg p-5 rounded-xl shadow-xl border border-slate-200">
+        <form id="acAdminConfirmForm" class="space-y-3"><h3 id="acAdminConfirmTitle" class="font-bold text-slate-900"></h3><p id="acAdminConfirmDesc" class="text-sm text-slate-600"></p>
+          <label id="acAdminReasonLabel" class="hidden block text-xs font-semibold">Motivo<select name="reason" class="w-full border rounded p-2 mt-1"><option>Registro duplicado</option><option>Error de registro</option><option>Registro de prueba</option><option>Otro motivo administrativo</option></select></label>
+          <p id="acAdminConfirmMsg" class="text-xs text-rose-700" role="status"></p><div class="flex justify-end gap-2"><button type="button" data-ac-close="acAdminConfirmDialog" class="border rounded px-3 py-2 text-xs">Cancelar</button><button type="submit" class="bg-pink-600 text-white rounded px-3 py-2 text-xs font-semibold">Confirmar</button></div>
+        </form>
+      </dialog>
+      <dialog id="acAdminEditDialog" class="w-full max-w-3xl max-h-[90vh] overflow-y-auto p-5 rounded-xl shadow-xl border border-slate-200">
+        <form id="acAdminEditForm" class="space-y-4"><h3 class="font-bold text-lg text-slate-900">Corregir atención</h3><p id="acAdminEditLabel" class="text-xs text-slate-500"></p><div id="acAdminEditFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div><p class="text-xs text-slate-500">El número de registro, el responsable original y los datos de auditoría se conservan.</p><p id="acAdminEditMsg" class="text-xs text-rose-700" role="status"></p><div class="flex justify-end gap-2"><button type="button" data-ac-close="acAdminEditDialog" class="border rounded px-3 py-2 text-xs">Cancelar</button><button type="submit" class="bg-pink-600 text-white rounded px-3 py-2 text-xs font-semibold">Guardar corrección</button></div></form>
+      </dialog>
     </section>
 
   <script>
@@ -571,11 +615,13 @@
       const real=!!AC_API_URL;
       let rows=[],user=null,ready=!real,view='stats',charts=[],page=1,editId=null,initialized=false,busy=false,requestId=null,token='',sessionEpoch=0,publicSummary=null,publicBusy=false,publicError='',publicEpoch=0;
       const isPublic=()=>real&&!ready;
+      const isAdmin=()=>real&&ready&&user?.role==='admin';
+      let adminInfo=null,adminLoading=false,adminPage=1,adminTask=null,adminEdit=null,adminActionBusy=false;
       const demoOwners=['Integrante 1','Integrante 2','Integrante 3'];
       const opts=(el,values,all,prev)=>{el.replaceChildren(...(all?[new Option(all,'')]:[]),...values.map(v=>new Option(v,v)));if([...el.options].some(o=>o.value===prev))el.value=prev;};
       async function rpc(method,...args){
         if(!/^https:\/\//.test(AC_API_URL)||!real)throw new Error('La conexión privada todavía no está configurada.');
-        const actions={acGetData:'data',acPublicStats:'publicStats',acSaveRecord:'save',acUpdateRecord:'update',login:'login',logout:'logout'};
+        const actions={acGetData:'data',acPublicStats:'publicStats',acSaveRecord:'save',acUpdateRecord:'update',adminOverview:'adminOverview',adminUser:'adminUser',adminDetail:'adminDetail',adminEdit:'adminEdit',adminAnnul:'adminAnnul',login:'login',logout:'logout'};
         const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
         const sentToken=token;const body={action:actions[method],token:['login','acPublicStats'].includes(method)?'':sentToken,args:args};
         try{
@@ -595,13 +641,14 @@
         $('acNav').classList.remove('hidden');
         $('acLogout').classList.toggle('hidden',!real||locked);
         $('acDemoBanner').classList.toggle('hidden',real);
-        $('acMode').textContent=real?(locked?'Estadísticas generales':'Sesión iniciada'):'Modo de demostración';
+        $('acMode').textContent=real?(locked?'Estadísticas generales':isAdmin()?'Administrador · '+user.label:'Registro · '+user.label):'Modo de demostración';
         $('acMode').className=(locked?'bg-slate-100 text-slate-700 border-slate-200':real?'bg-emerald-50 text-emerald-800 border-emerald-200':'bg-amber-50 text-amber-800 border-amber-200')+' border px-3 py-1.5 rounded-full font-semibold';
         $('acRefresh').disabled=publicBusy;
+        $('acAdminTab').classList.toggle('hidden',!isAdmin());
         show(view);
       }
       function clearSession(message='Sesión cerrada.',nextView='stats'){
-        sessionEpoch++;token='';user=null;rows=[];ready=false;view=nextView;editId=null;requestId=null;charts.forEach(c=>c.destroy());charts=[];
+        clearAdmin();sessionEpoch++;token='';user=null;rows=[];ready=false;view=nextView==='admin'?'stats':nextView;editId=null;requestId=null;charts.forEach(c=>c.destroy());charts=[];
         for(const id of ['acCards','acCharts','acRankings','acQuality','acTrackingTable','acPagination'])$(id).replaceChildren();
         $('acForm').reset();$('acEditForm').reset();$('acSearch').value='';$('acFormStatus').textContent='';$('acEditStatus').textContent='';$('acEditLabel').textContent='';
         if($('acEditDialog').open)$('acEditDialog').close();
@@ -750,25 +797,26 @@
         $('acTrackingTable').innerHTML='<table class="w-full text-xs min-w-[900px]"><thead><tr class="bg-slate-100 text-slate-700">'+['N.º','Fecha','Canal / tipo','Motivo y destino','Orientación brindada','Estado','Responsable','Acción'].map(t=>'<th class="text-left p-3">'+t+'</th>').join('')+'</tr></thead><tbody>'+ (list.length?list.slice((page-1)*15,page*15).map(r=>'<tr class="border-b border-slate-100 align-top"><td class="p-3">'+esc(r.id)+'</td><td class="p-3 whitespace-nowrap">'+esc(r.date)+'</td><td class="p-3">'+esc(r.channel)+'<div class="text-slate-500 mt-1">'+esc(r.type)+'</div></td><td class="p-3 max-w-[240px] break-words">'+esc(r.reason)+'<div class="text-slate-500 mt-1">'+esc(r.destination||'—')+'</div></td><td class="p-3 max-w-[280px] whitespace-pre-wrap break-words">'+esc(r.guidance)+'</td><td class="p-3"><span class="inline-block rounded-full px-2 py-1 font-semibold '+(r.status==='Atendida'?'bg-emerald-50 text-emerald-700':r.status==='Pendiente'?'bg-amber-50 text-amber-800':'bg-blue-50 text-blue-700')+'">'+esc(r.status)+'</span></td><td class="p-3">'+esc(r.owner)+'</td><td class="p-3">'+(!real||r.canEdit?'<button type="button" data-ac-edit="'+esc(r.id)+'" class="text-pink-700 font-semibold hover:underline">Actualizar</button>':'—')+'</td></tr>').join(''):'<tr><td colspan="8" class="p-8 text-center text-slate-500">No hay atenciones que coincidan con los filtros.</td></tr>')+'</tbody></table>';
         $('acPagination').innerHTML='<span class="text-slate-500">'+list.length+' registros · Página '+page+' de '+max+'</span><button type="button" data-ac-page="-1" '+(page===1?'disabled':'')+' class="border rounded px-2 py-1 disabled:opacity-40">Anterior</button><button type="button" data-ac-page="1" '+(page===max?'disabled':'')+' class="border rounded px-2 py-1 disabled:opacity-40">Siguiente</button>';
       }
-      function render(){if(view==='stats'){if(isPublic())renderPublic();else{$('acExport').disabled=false;renderStats();}}if(view==='tracking'&&!isPublic())renderTracking();}
+      function render(){if(view==='admin'&&isAdmin())renderAdmin();if(view==='stats'){if(isPublic())renderPublic();else{$('acExport').disabled=false;renderStats();}}if(view==='tracking'&&!isPublic())renderTracking();}
       function show(v){
-        view=v;page=1;const locked=isPublic(),loginNeeded=locked&&v!=='stats',publicStats=locked&&v==='stats';
+        if(v==='admin'&&!isAdmin())v='stats';view=v;page=1;const locked=isPublic(),loginNeeded=locked&&v!=='stats',publicStats=locked&&v==='stats';
         $('acLoginPane').classList.toggle('hidden',!loginNeeded);
-        for(const [id,name] of [['acStats','stats'],['acFormPane','form'],['acTracking','tracking']])$(id).classList.toggle('hidden',name!==v||loginNeeded);
+        for(const [id,name] of [['acStats','stats'],['acFormPane','form'],['acTracking','tracking'],['acAdminPane','admin']])$(id).classList.toggle('hidden',name!==v||loginNeeded);
         $('acFilters').classList.toggle('hidden',v==='form'||loginNeeded);
         $('acFilters').className='bg-white p-4 rounded-xl border border-slate-200 card-shadow grid grid-cols-2 '+(locked?'':'md:grid-cols-3 xl:grid-cols-6 ') +(v==='form'||loginNeeded?'hidden':'');
         for(const id of ['acChannel','acType','acState','acOwner'])$(id).closest('label').classList.toggle('hidden',locked);
         $('acPublicInfo').classList.toggle('hidden',!publicStats);
         $('acRankings').classList.remove('hidden');$('acQualityPanel').classList.remove('hidden');
-        document.querySelectorAll('[data-ac-view]').forEach(b=>{const a=b.dataset.acView===v;b.setAttribute('aria-selected',a);b.className='px-4 py-2.5 rounded-lg text-sm font-semibold '+(a?'bg-pink-600 text-white':'text-slate-600 hover:bg-slate-100');});
+        document.querySelectorAll('[data-ac-view]').forEach(b=>{const a=b.dataset.acView===v;b.setAttribute('aria-selected',a);b.className='px-4 py-2.5 rounded-lg text-sm font-semibold '+(a?'bg-pink-600 text-white':'text-slate-600 hover:bg-slate-100')+(b.dataset.acView==='admin'&&!isAdmin()?' hidden':'');});
         if(publicStats&&!publicBusy){if(publicError)status(publicError,true);else if(publicSummary)status('Estadísticas generales actualizadas.');else refreshPublic();}
         render();
+        if(v==='admin'&&isAdmin()&&!adminInfo&&!adminLoading)loadAdmin();
       }
       async function refresh(reset=false){
         if(!real){status('Modo de prueba: '+rows.length+' registros ficticios en esta sesión.');updateFilters(reset);render();return;}
         if(!token){await refreshPublic(reset);return;}const epoch=sessionEpoch;
         $('acRefresh').disabled=true;
-        try{const result=await rpc('acGetData');if(epoch!==sessionEpoch)return;if(!result||!result.user||!Array.isArray(result.records))throw new Error('Respuesta no válida');rows=result.records;user=result.user;ready=true;$('acDemoBanner').classList.add('hidden');$('acMode').textContent='Acceso privado';$('acMode').className='bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-full font-semibold';status('Conexión segura · '+user.label+' · '+rows.length+' atenciones registradas');updateFilters(reset);formSetup(false);gate();}
+        try{const result=await rpc('acGetData');if(epoch!==sessionEpoch)return;if(!result||!result.user||!Array.isArray(result.records))throw new Error('Respuesta no válida');rows=result.records;user=result.user;ready=true;$('acDemoBanner').classList.add('hidden');$('acMode').textContent='Acceso privado';$('acMode').className='bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-full font-semibold';status('Conexión segura · '+user.label+' · '+rows.length+' atenciones registradas');updateFilters(reset);formSetup(false);gate();if(view==='admin'&&isAdmin())await loadAdmin();}
         catch(e){if(epoch!==sessionEpoch)return;clearSession('No se pudo acceder a la base privada. '+e.message,view);}
         finally{$('acRefresh').disabled=publicBusy;}
       }
@@ -811,6 +859,117 @@
         [['Motivos','reason'],['Destinos','destination']].forEach(([n,k])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Concepto','Atenciones'],...rank(list,k).map(x=>[x.label,x.value])]),n));
         XLSX.writeFile(wb,'Atencion_Ciudadania_'+today()+(real?'':'_DEMO')+'.xlsx');
       }
+      function clearAdmin(){
+        adminInfo=null;adminLoading=false;adminPage=1;adminTask=null;adminEdit=null;
+        for(const id of ['acAdminCards','acAdminPerformance','acAdminUsers','acAdminRecords','acAdminPages','acAdminAudit'])$(id).replaceChildren();
+        $('acAdminStatus').textContent='';$('acAdminAuditNote').textContent='';$('acAdminKey').value='';$('acAdminKeyLabel').textContent='';$('acAdminEditFields').replaceChildren();
+        $('acAdminUserForm').reset();$('acAdminConfirmForm').reset();$('acAdminEditForm').reset();$('acAdminSearch').value='';
+        for(const id of ['acAdminKeyDialog','acAdminUserDialog','acAdminConfirmDialog','acAdminEditDialog'])if($(id).open)$(id).close();
+      }
+      function adminStatus(msg,error=false){$('acAdminStatus').textContent=msg;$('acAdminStatus').className='text-sm mt-3 '+(error?'text-rose-700':'text-slate-600');}
+      async function loadAdmin(){
+        if(!isAdmin()||adminLoading)return;
+        const epoch=sessionEpoch;adminLoading=true;adminStatus('Actualizando panel de administración…');
+        try{const result=await rpc('adminOverview');if(epoch!==sessionEpoch||!isAdmin())return;if(!result||!Array.isArray(result.accounts)||!Array.isArray(result.annulled)||!Array.isArray(result.history))throw new Error('Respuesta administrativa no válida.');adminInfo=result;adminStatus('Panel de administración actualizado.');renderAdmin();}
+        catch(e){if(epoch===sessionEpoch&&isAdmin())adminStatus(e.message,true);}
+        finally{if(epoch===sessionEpoch)adminLoading=false;}
+      }
+      const adminBtn=(act,value,label,css='text-pink-700')=>'<button type="button" data-ac-admin-action="'+esc(act)+'" data-value="'+esc(value)+'" class="font-semibold hover:underline '+css+'">'+esc(label)+'</button>';
+      function adminTable(headers,body){return '<table class="w-full text-xs min-w-[600px]"><thead><tr class="bg-slate-100 text-slate-700">'+headers.map(x=>'<th class="text-left p-3">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+(body||'<tr><td colspan="'+headers.length+'" class="text-center p-6 text-slate-500">Sin registros</td></tr>')+'</tbody></table>';}
+      const td=x=>'<td class="p-3 align-top break-words">'+esc(x)+'</td>';
+      function adminPerf(){
+        const list=filtered(),map=new Map();
+        for(const a of adminInfo?.accounts||[])if(a.role==='registro'||list.some(r=>r.owner===a.label))map.set(a.label,{label:a.label,total:0,attended:0,pending:0,following:0});
+        for(const r of list){const label=r.owner||'Sin responsable',p=map.get(label)||{label,total:0,attended:0,pending:0,following:0};p.total++;if(r.status==='Atendida')p.attended++;if(r.status==='Pendiente')p.pending++;if(r.status==='En seguimiento')p.following++;map.set(label,p);}
+        return [...map.values()].sort((a,b)=>b.total-a.total||a.label.localeCompare(b.label,'es'));
+      }
+      function renderAdmin(){
+        if(!isAdmin())return;
+        const list=filtered(),total=list.length,closed=list.filter(r=>r.status==='Atendida').length,pending=list.filter(r=>r.status==='Pendiente'||r.status==='En seguimiento').length;
+        const cards=[['Usuarios de registro activos',adminInfo?adminInfo.accounts.filter(a=>a.role==='registro'&&a.active).length:'—','fa-users','#2563eb'],['Atenciones del periodo',total,'fa-headset','#db2777'],['Pendientes / en seguimiento',pending,'fa-clock','#d97706'],['Atenciones culminadas',pct(closed,total),'fa-circle-check','#059669']];
+        $('acAdminCards').innerHTML=cards.map(x=>'<div class="bg-slate-50 border border-slate-200 rounded-lg p-3"><div class="flex justify-between gap-2"><span class="text-xs font-semibold text-slate-500">'+esc(x[0])+'</span><i class="fa-solid '+x[2]+'" style="color:'+x[3]+'"></i></div><div class="text-2xl font-extrabold mt-2" style="color:'+x[3]+'">'+esc(typeof x[1]==='number'?fmt(x[1]):x[1])+'</div></div>').join('');
+        const perf=adminPerf();
+        $('acAdminPerformance').innerHTML=adminTable(['Responsable','Atenciones','Atendidas','Pendientes','En seguimiento','% atendidas'],perf.map(x=>'<tr class="border-b border-slate-100">'+td(x.label)+td(x.total)+td(x.attended)+td(x.pending)+td(x.following)+td(pct(x.attended,x.total))+'</tr>').join(''));
+        if(adminInfo){
+          $('acAdminUsers').innerHTML=adminTable(['Usuario','Nombre','Perfil','Estado','Acciones'],adminInfo.accounts.map(x=>'<tr class="border-b border-slate-100">'+td(x.username)+td(x.label)+td(x.role==='admin'?'Administrador':'Registro')+'<td class="p-3"><span class="rounded-full px-2 py-1 font-semibold '+(x.active?'bg-emerald-50 text-emerald-700':'bg-slate-100 text-slate-600')+'">'+(x.active?'Activo':'Inactivo')+'</span></td><td class="p-3"><div class="flex gap-3 flex-wrap">'+(x.role==='admin'?'—':adminBtn('reset',x.username,'Restablecer clave')+adminBtn(x.active?'disable':'enable',x.username,x.active?'Desactivar':'Reactivar',x.active?'text-rose-700':'text-emerald-700'))+'</div></td></tr>').join(''));
+          $('acAdminAuditNote').textContent='Últimos '+adminInfo.history.length+' de '+adminInfo.auditTotal+' eventos registrados desde la actualización. Los cambios directos en la hoja no se auditan aquí.';
+          $('acAdminAudit').innerHTML=adminTable(['Fecha y hora','Cuenta','Acción','Registro / usuario','Detalle'],adminInfo.history.map(x=>'<tr class="border-b border-slate-100">'+td(x.time)+td(x.account)+td(x.action)+td(x.target)+td(x.detail)+'</tr>').join(''));
+        }
+        renderAdminRecords();
+      }
+      function adminRecordList(){
+        const isAnnulled=$('acAdminRecordMode').value==='annulled',q=norm($('acAdminSearch').value);
+        const y=$('acYear').value,m=$('acMonth').value,c=$('acChannel').value,t=$('acType').value,st=$('acState').value,o=$('acOwner').value;
+        const list=isAnnulled?(adminInfo?.annulled||[]).filter(r=>(!y||r.date.slice(0,4)===y)&&(!m||r.date.slice(5,7)===m)&&(!c||r.channel===c)&&(!t||r.type===t)&&(!st||r.status===st)&&(!o||r.owner===o)):filtered();
+        return list.filter(r=>!q||norm([r.id,r.date,r.channel,r.type,r.status,r.owner].join(' ')).includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||+b.id-+a.id);
+      }
+      function renderAdminRecords(){
+        if(!isAdmin())return;
+        const list=adminRecordList(),annulled=$('acAdminRecordMode').value==='annulled',max=Math.max(1,Math.ceil(list.length/20));adminPage=Math.max(1,Math.min(max,adminPage));
+        $('acAdminRecords').innerHTML=adminTable(['N.º','Fecha','Canal','Tipo de atención','Estado','Responsable','Acciones'],list.slice((adminPage-1)*20,adminPage*20).map(r=>'<tr class="border-b border-slate-100">'+td(r.id)+td(r.date)+td(r.channel)+td(r.type)+td(annulled?'Anulada':r.status)+td(r.owner)+'<td class="p-3"><div class="flex gap-3 flex-wrap">'+(annulled?adminBtn('restore',r.id,'Reactivar','text-emerald-700'):adminBtn('edit',r.id,'Corregir')+adminBtn('annul',r.id,'Anular','text-rose-700'))+'</div></td></tr>').join(''));
+        $('acAdminPages').innerHTML='<span class="text-slate-500">'+list.length+' registros · Página '+adminPage+' de '+max+'</span><button type="button" data-ac-admin-page="-1" '+(adminPage===1?'disabled':'')+' class="border rounded px-2 py-1 disabled:opacity-40">Anterior</button><button type="button" data-ac-admin-page="1" '+(adminPage===max?'disabled':'')+' class="border rounded px-2 py-1 disabled:opacity-40">Siguiente</button>';
+      }
+      function showKey(result){
+        if(!isAdmin()||!result?.password)return;
+        $('acAdminKeyLabel').textContent='Usuario: '+result.username;
+        $('acAdminKey').value=result.password;$('acAdminKeyDialog').showModal();
+      }
+      function adminConfirm(act,id){
+        if(!isAdmin())return;adminTask={act,id};const record=['annul','restore'].includes(act);
+        const titles={reset:'Restablecer contraseña',disable:'Desactivar usuario',enable:'Reactivar usuario',annul:'Anular atención',restore:'Reactivar atención'};
+        const descriptions={reset:'Se invalidará la contraseña anterior y se generará una nueva.',disable:'El usuario perderá el acceso; sus registros se conservarán.',enable:'Se generará una nueva contraseña para reactivar la cuenta.',annul:'Se excluirá la atención de las estadísticas sin eliminar el registro.',restore:'La atención volverá a incluirse en los indicadores.'};
+        $('acAdminConfirmTitle').textContent=titles[act];$('acAdminConfirmDesc').textContent=(record?'Registro N.º ':'Usuario: ')+id+'. '+descriptions[act];
+        $('acAdminReasonLabel').classList.toggle('hidden',!record);$('acAdminConfirmMsg').textContent='';$('acAdminConfirmDialog').showModal();
+      }
+      async function openAdminEdit(id){
+        if(!isAdmin()||adminActionBusy)return;
+        const epoch=sessionEpoch;adminActionBusy=true;adminStatus('Cargando atención seleccionada…');
+        try{
+          const f=await rpc('adminDetail',id);if(epoch!==sessionEpoch||!isAdmin())return;adminEdit={id:f.id,revision:f.revision};
+          const fields=[['date','Fecha','date'],['channel','Canal','select'],['type','Tipo de atención','select'],['docType','Tipo de documento','select'],['doc','Número de documento','text',30],['name','Nombres y apellidos','text',160],['age','Edad','number'],['sex','Sexo','select'],['disability','Discapacidad','select'],['reason','Motivo de consulta','textarea',300],['file','N.º de expediente','text',80],['destination','Unidad / entidad de destino','text',160],['guidance','Orientación brindada','textarea',1000],['status','Estado','select']];
+          $('acAdminEditFields').innerHTML=fields.map(([k,label,type,max])=>'<label class="block text-xs font-semibold text-slate-600 '+(type==='textarea'?'sm:col-span-2':'')+'">'+esc(label)+(type==='select'?'<select name="'+k+'" required class="w-full border rounded p-2 mt-1"></select>':type==='textarea'?'<textarea name="'+k+'" rows="3" required maxlength="'+max+'" class="w-full border rounded p-2 mt-1"></textarea>':'<input name="'+k+'" type="'+type+'" '+(type==='date'?'required min="2020-01-01"':type==='number'?'min="0" max="120" step="1"':'maxlength="'+max+'"')+' class="w-full border rounded p-2 mt-1" autocomplete="off">')+'</label>').join('');
+          const form=$('acAdminEditForm');for(const [k,label,type] of fields){if(type==='select')opts(form.elements[k],C[k],null,f[k]);form.elements[k].value=f[k]??'';}
+          form.elements.date.max=today();$('acAdminEditLabel').textContent='Registro N.º '+f.id+' · '+f.owner;$('acAdminEditMsg').textContent='';$('acAdminEditDialog').showModal();adminStatus('Edición de atención.');
+        }catch(e){if(epoch===sessionEpoch&&isAdmin())adminStatus(e.message,true);}
+        finally{adminActionBusy=false;}
+      }
+      async function runAdminForm(e,kind){
+        e.preventDefault();if(!isAdmin()||adminActionBusy)return;
+        const form=e.currentTarget,button=form.querySelector('[type=submit]'),data=Object.fromEntries(new FormData(form)),epoch=sessionEpoch;
+        const msg=$({create:'acAdminUserMsg',confirm:'acAdminConfirmMsg',edit:'acAdminEditMsg'}[kind]);msg.textContent='Procesando…';adminActionBusy=true;button.disabled=true;
+        try{
+          let result;
+          if(kind==='create')result=await rpc('adminUser',{action:'create',username:clean(data.username).toLowerCase(),label:clean(data.label)});
+          else if(kind==='edit'){if(!adminEdit)return;result=await rpc('adminEdit',adminEdit.id,{...data,revision:adminEdit.revision});}
+          else{if(!adminTask)return;const {act,id}=adminTask;result=['annul','restore'].includes(act)?await rpc('adminAnnul',id,{action:act,reason:data.reason}):await rpc('adminUser',{action:act,username:id});}
+          if(epoch!==sessionEpoch||!isAdmin())return;
+          form.closest('dialog').close();form.reset();adminTask=null;adminEdit=null;$('acAdminEditFields').replaceChildren();adminInfo=null;publicSummary=null;
+          await refresh();if(epoch!==sessionEpoch||!isAdmin())return;adminStatus('Operación completada.');showKey(result);
+        }catch(e){if(epoch===sessionEpoch&&isAdmin())msg.textContent=e.message;}
+        finally{adminActionBusy=false;button.disabled=false;}
+      }
+      function adminExport(auditOnly=false){
+        if(!isAdmin()||!adminInfo)return;if(typeof XLSX==='undefined'){adminStatus('La herramienta de exportación no está disponible.',true);return;}
+        const wb=XLSX.utils.book_new(),add=(name,data)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),name);
+        if(auditOnly)add('Auditoría',[['Fecha y hora','Cuenta','Acción','Registro o usuario','Detalle'],...adminInfo.history.map(x=>[x.time,x.account,x.action,x.target,x.detail])]);
+        else{
+          add('Por responsable',[['Responsable','Atenciones','Atendidas','Pendientes','En seguimiento','% atendidas'],...adminPerf().map(x=>[x.label,x.total,x.attended,x.pending,x.following,pct(x.attended,x.total)])]);
+          add('Periodo',[['Año',$('acYear').value||'Todos'],['Mes',$('acMonth').value?M[+$('acMonth').value-1]:'Todos'],['Canal',$('acChannel').value||'Todos'],['Tipo',$('acType').value||'Todos'],['Estado',$('acState').value||'Todos'],['Responsable',$('acOwner').value||'Todos']]);
+          add('Registros activos',[['N.º','Fecha','Canal','Tipo','Estado','Responsable'],...filtered().map(r=>[r.id,r.date,r.channel,r.type,r.status,r.owner])]);
+        }
+        XLSX.writeFile(wb,(auditOnly?'Auditoria_Atencion_':'Gestion_Atencion_')+today()+'.xlsx');
+      }
+      function initAdmin(){
+        $('acAdminNew').addEventListener('click',()=>{if(!isAdmin())return;$('acAdminUserForm').reset();$('acAdminUserMsg').textContent='';$('acAdminUserDialog').showModal();});
+        $('acAdminUserForm').addEventListener('submit',e=>runAdminForm(e,'create'));$('acAdminConfirmForm').addEventListener('submit',e=>runAdminForm(e,'confirm'));$('acAdminEditForm').addEventListener('submit',e=>runAdminForm(e,'edit'));
+        document.querySelectorAll('[data-ac-close]').forEach(b=>b.addEventListener('click',()=>{if(!adminActionBusy)$(b.dataset.acClose).close();}));
+        $('acAdminKeyDialog').addEventListener('close',()=>{$('acAdminKey').value='';$('acAdminKeyLabel').textContent='';});
+        $('acAdminEditDialog').addEventListener('close',()=>{if(!adminActionBusy){$('acAdminEditFields').replaceChildren();adminEdit=null;}});
+        $('acAdminCopy').addEventListener('click',async()=>{if(!isAdmin()||!$('acAdminKey').value)return;try{await navigator.clipboard.writeText($('acAdminKey').value);$('acAdminCopy').textContent='Copiado';}catch(e){$('acAdminKey').select();$('acAdminCopy').textContent='Seleccionado';}});
+        $('acAdminPane').addEventListener('click',e=>{if(!isAdmin()||adminActionBusy)return;const b=e.target.closest('[data-ac-admin-action]');if(b){if(b.dataset.acAdminAction==='edit')openAdminEdit(b.dataset.value);else adminConfirm(b.dataset.acAdminAction,b.dataset.value);}const p=e.target.closest('[data-ac-admin-page]');if(p){adminPage+=+p.dataset.acAdminPage;renderAdminRecords();}});
+        $('acAdminSearch').addEventListener('input',()=>{adminPage=1;renderAdminRecords();});$('acAdminRecordMode').addEventListener('change',()=>{adminPage=1;renderAdminRecords();});
+        $('acAdminExport').addEventListener('click',()=>adminExport(false));$('acAuditExport').addEventListener('click',()=>adminExport(true));
+      }
       function init(){
         if(initialized){show('stats');return;}initialized=true;updateFilters(true);formSetup();
         if(real){gate();}
@@ -819,6 +978,7 @@
         ['acYear','acMonth','acChannel','acType','acState','acOwner'].forEach(id=>$(id).addEventListener('change',()=>{page=1;render();}));
         $('acRefresh').addEventListener('click',()=>refresh());$('acSeed').addEventListener('click',demoSeed);$('acExport').addEventListener('click',exportStats);$('acForm').addEventListener('submit',save);$('acClear').addEventListener('click',()=>{formSetup();$('acFormStatus').textContent='';});$('acForm').elements.status.addEventListener('change',e=>$('acStateHint').textContent=hints[e.target.value]);
         $('acSearch').addEventListener('input',()=>{page=1;renderTracking();});$('acPagination').addEventListener('click',e=>{const b=e.target.closest('[data-ac-page]');if(b){page+=+b.dataset.acPage;renderTracking();}});$('acTrackingTable').addEventListener('click',e=>{const b=e.target.closest('[data-ac-edit]');if(!b)return;const r=rows.find(x=>String(x.id)===b.dataset.acEdit);if(!r||real&&!r.canEdit)return;editId=r.id;$('acEditLabel').textContent='Atención '+r.id+' · '+r.date;$('acEditForm').elements.status.value=r.status;$('acEditForm').elements.guidance.value=r.guidance;$('acEditStatus').textContent='';$('acEditDialog').showModal();});$('acCancelEdit').addEventListener('click',()=>$('acEditDialog').close());$('acEditForm').addEventListener('submit',update);
+        initAdmin();
         if(!real)refresh(true);
       }
       $('tab-atencion').addEventListener('click',()=>requestAnimationFrame(init));
